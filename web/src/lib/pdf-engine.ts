@@ -16,9 +16,10 @@ export interface PageAction {
   rotateAngle: number; // 0, 90, 180, 270
   isDeleted: boolean;
   thumbnailUrl?: string;
-  sourceType?: 'pdf' | 'image';
+  sourceType?: 'pdf' | 'image' | 'blank';
   imageData?: Uint8Array;
   imageMimeType?: 'image/jpeg' | 'image/png';
+  blankSize?: [number, number];
 }
 
 export interface SplitRange {
@@ -324,6 +325,40 @@ export async function extractSpecificPages(
   return await outDoc.save();
 }
 
+async function appendPageActionToDoc(
+  outDoc: PDFDocument,
+  srcDoc: PDFDocument,
+  action: PageAction
+): Promise<void> {
+  if (action.sourceType === 'blank') {
+    const [width, height] = action.blankSize ?? [595.28, 841.89]; // Default A4
+    const page = outDoc.addPage([width, height]);
+    if (action.rotateAngle) {
+      page.setRotation(degrees(action.rotateAngle % 360));
+    }
+    return;
+  }
+
+  if (action.sourceType === 'image' && action.imageData && action.imageMimeType) {
+    const image = action.imageMimeType === 'image/png'
+      ? await outDoc.embedPng(action.imageData)
+      : await outDoc.embedJpg(action.imageData);
+    const { width, height } = image.scale(1);
+    const page = outDoc.addPage([width, height]);
+    page.drawImage(image, { x: 0, y: 0, width, height });
+    if (action.rotateAngle) {
+      page.setRotation(degrees(action.rotateAngle % 360));
+    }
+    return;
+  }
+
+  const [copiedPage] = await outDoc.copyPages(srcDoc, [action.originalIndex]);
+  const currentRotation = copiedPage.getRotation().angle;
+  const additionalRotation = (action.rotateAngle || 0) % 360;
+  copiedPage.setRotation(degrees((currentRotation + additionalRotation) % 360));
+  outDoc.addPage(copiedPage);
+}
+
 /**
  * Reorders, rotates, and deletes pages in a PDF document based on page actions.
  */
@@ -340,27 +375,93 @@ export async function organizePdf(
   }
 
   for (const action of activePages) {
-    if (action.sourceType === 'image' && action.imageData && action.imageMimeType) {
-      const image = action.imageMimeType === 'image/png'
-        ? await outDoc.embedPng(action.imageData)
-        : await outDoc.embedJpg(action.imageData);
-      const { width, height } = image.scale(1);
-      const page = outDoc.addPage([width, height]);
-      page.drawImage(image, { x: 0, y: 0, width, height });
-      if (action.rotateAngle) {
-        page.setRotation(degrees(action.rotateAngle % 360));
-      }
-      continue;
-    }
-
-    const [copiedPage] = await outDoc.copyPages(srcDoc, [action.originalIndex]);
-    const currentRotation = copiedPage.getRotation().angle;
-    const additionalRotation = (action.rotateAngle || 0) % 360;
-    copiedPage.setRotation(degrees((currentRotation + additionalRotation) % 360));
-    outDoc.addPage(copiedPage);
+    await appendPageActionToDoc(outDoc, srcDoc, action);
   }
 
   return await outDoc.save();
+}
+
+export interface FragmentFile {
+  id: string;
+  label: string;
+  pageRangeLabel: string;
+  pageCount: number;
+  bytes: Uint8Array;
+  filename: string;
+}
+
+/**
+ * Parses a comma-separated range string (e.g. "1-3, 4-5, 7") into 1-based page index groups.
+ */
+export function parsePageRanges(input: string, maxPages: number): number[][] {
+  if (maxPages <= 0) return [];
+  const groups: number[][] = [];
+  const tokens = input.split(',').map((t) => t.trim()).filter(Boolean);
+
+  for (const token of tokens) {
+    if (token.includes('-')) {
+      const [rawStart, rawEnd] = token.split('-').map((s) => parseInt(s.trim(), 10));
+      let start = isNaN(rawStart) ? 1 : Math.max(1, Math.min(maxPages, rawStart));
+      let end = isNaN(rawEnd) ? maxPages : Math.max(1, Math.min(maxPages, rawEnd));
+      if (start > end) [start, end] = [end, start];
+      const pages: number[] = [];
+      for (let p = start; p <= end; p++) pages.push(p);
+      if (pages.length > 0) groups.push(pages);
+    } else {
+      const pageNum = parseInt(token, 10);
+      if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= maxPages) {
+        groups.push([pageNum]);
+      }
+    }
+  }
+
+  return groups;
+}
+
+/**
+ * Fragments an organized list of PageActions into multiple independent PDF files.
+ */
+export async function fragmentPdfByGroups(
+  pdfData: Uint8Array,
+  groups: Array<{ label: string; pageRangeLabel: string; pages: PageAction[]; suffix: string }>,
+  baseName = 'document'
+): Promise<FragmentFile[]> {
+  const srcDoc = await PDFDocument.load(pdfData, { ignoreEncryption: true });
+  const cleanBase = baseName.replace(/\.pdf$/i, '');
+  const results: FragmentFile[] = [];
+
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    if (group.pages.length === 0) continue;
+
+    const outDoc = await PDFDocument.create();
+    for (const action of group.pages) {
+      await appendPageActionToDoc(outDoc, srcDoc, action);
+    }
+
+    const bytes = await outDoc.save();
+    results.push({
+      id: `frag-${i + 1}-${Date.now()}`,
+      label: group.label,
+      pageRangeLabel: group.pageRangeLabel,
+      pageCount: group.pages.length,
+      bytes,
+      filename: `${cleanBase}_${group.suffix}.pdf`,
+    });
+  }
+
+  return results;
+}
+
+/**
+ * Packages multiple FragmentFiles into a ZIP Blob if the user optionally requests an archive.
+ */
+export async function createZipFromFragments(fragments: FragmentFile[]): Promise<Blob> {
+  const zip = new JSZip();
+  for (const frag of fragments) {
+    zip.file(frag.filename, frag.bytes);
+  }
+  return await zip.generateAsync({ type: 'blob' });
 }
 
 /**

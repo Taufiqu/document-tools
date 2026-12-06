@@ -46,8 +46,8 @@ const TOOL_METADATA: Record<string, { title: string; desc: string }> = {
     desc: 'Capture document photos, auto-detect corners, perspective warp, and compile clean scanned PDFs locally in browser RAM.',
   },
   organizer: {
-    title: 'Visual PDF Page Organizer & Reorder | DocuCraft',
-    desc: 'Visually rearrange, delete, and rotate PDF pages directly in your browser without uploading files.',
+    title: 'Visual PDF Organizer, Splitter & Fragmentation | DocuCraft',
+    desc: 'Reorder, rotate, duplicate, insert pages, extract selections, or fragment PDFs into multiple direct PDF files locally in browser RAM.',
   },
   'pdf-signer': {
     title: 'PDF Signer & E-Materai Studio — Tanda Tangan & Stempel Online | DocuCraft',

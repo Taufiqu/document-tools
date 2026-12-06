@@ -35,10 +35,10 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
       tools: [
         {
           id: 'organizer',
-          title: 'PDF Organizer',
-          description: 'Reorder, rotate, remove pages, insert JPG/PNG pages, and export selected pages as a new PDF.',
+          title: 'PDF Organizer & Fragmentation',
+          description: 'Reorder, rotate, duplicate, insert pages/images, extract selections, or fragment PDFs into multiple direct PDFs.',
           icon: FileText,
-          tag: 'Visual',
+          tag: 'All-in-One',
         },
         {
           id: 'pdf-signer',

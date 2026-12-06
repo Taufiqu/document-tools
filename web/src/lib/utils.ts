@@ -24,6 +24,25 @@ export function downloadUint8Array(data: Uint8Array, filename: string, mimeType 
   saveAs(blob, filename);
 }
 
+/**
+ * Triggers sequential direct file downloads with a small delay between each
+ * so browsers do not throttle or drop multiple simultaneous downloads.
+ */
+export async function downloadMultipleFiles(
+  files: Array<{ bytes: Uint8Array; filename: string; mimeType?: string }>,
+  onProgress?: (completed: number, total: number) => void,
+  delayMs = 220
+): Promise<void> {
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    downloadUint8Array(file.bytes, file.filename, file.mimeType ?? 'application/pdf');
+    onProgress?.(i + 1, files.length);
+    if (i < files.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 export async function fileToUint8Array(file: File): Promise<Uint8Array> {
   const arrayBuffer = await file.arrayBuffer();
   return new Uint8Array(arrayBuffer);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, RotateCw, RotateCcw, Trash2, Undo2, Copy, Check } from 'lucide-react';
 import { PageAction } from '@/lib/pdf-engine';
+import { useI18n } from '@/lib/i18n';
 
 interface PageThumbnailProps {
   action: PageAction;
@@ -41,6 +42,7 @@ export function PageThumbnail({
   canMovePrevious,
   canMoveNext,
 }: PageThumbnailProps) {
+  const { t } = useI18n();
   const isDeleted = action.isDeleted;
   const rotation = action.rotateAngle || 0;
 
@@ -111,7 +113,7 @@ export function PageThumbnail({
         {action.sourceType === 'blank' ? (
           <div className="w-full h-full bg-white/95 flex flex-col items-center justify-center text-zinc-400">
             <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">
-              Blank Page
+              {t('Halaman Kosong', 'Blank Page')}
             </span>
           </div>
         ) : action.thumbnailUrl ? (
@@ -128,7 +130,7 @@ export function PageThumbnail({
         {isDeleted && (
           <div className="absolute inset-0 bg-surface-300/90 flex items-center justify-center p-2 text-center">
             <span className="text-rose-400 text-[10px] font-mono uppercase">
-              Removed
+              {t('Dihapus', 'Removed')}
             </span>
           </div>
         )}

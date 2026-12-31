@@ -20,6 +20,7 @@ import {
   FragmentFile,
 } from '@/lib/pdf-engine';
 import { renderPdfPageToDataUrl } from '@/lib/pdf-renderer';
+import { useI18n } from '@/lib/i18n';
 import {
   FileText,
   ImagePlus,
@@ -44,6 +45,7 @@ type OrganizerTab = 'organize' | 'fragment';
 type FragmentMode = 'single' | 'chunk' | 'ranges' | 'selected';
 
 export function OrganizerView() {
+  const { t } = useI18n();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pages, setPages] = useState<PageAction[]>([]);
@@ -495,11 +497,16 @@ export function OrganizerView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <FileText className="w-3.5 h-3.5" />
-          <span>MODULE / PDF ORGANIZER &amp; FRAGMENTATION</span>
+          <span>{t('MODUL / ATUR & PECAH PDF', 'MODULE / PDF ORGANIZER & FRAGMENTATION')}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Visual PDF Organizer &amp; Fragmentation</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-white">
+          {t('Atur & Pecah Halaman PDF Visual', 'Visual PDF Organizer & Fragmentation')}
+        </h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Reorder (drag &amp; drop), rotate, duplicate, insert pages, extract selections, or fragment into multiple direct PDFs — 100% in browser memory.
+          {t(
+            'Susun ulang (drag & drop), putar, duplikat, sisipkan halaman, ekstrak pilihan, atau pecah menjadi banyak PDF langsung tanpa ZIP — 100% di memori browser.',
+            'Reorder (drag & drop), rotate, duplicate, insert pages, extract selections, or fragment into multiple direct PDFs — 100% in browser memory.'
+          )}
         </p>
       </div>
 
@@ -508,8 +515,8 @@ export function OrganizerView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Select or drop a PDF file"
-          subtitle="Page thumbnails will be generated locally in memory"
+          title={t('Pilih atau seret file PDF', 'Select or drop a PDF file')}
+          subtitle={t('Thumbnail halaman akan dibuat secara lokal di memori', 'Page thumbnails will be generated locally in memory')}
         />
       ) : (
         <div className="space-y-4">
@@ -522,9 +529,9 @@ export function OrganizerView() {
               <div className="min-w-0">
                 <p className="text-xs font-medium text-white truncate max-w-xs sm:max-w-md">{selectedFile.name}</p>
                 <p className="text-[11px] font-mono text-zinc-400">
-                  {activePages.length} of {pages.length} pages active
+                  {activePages.length} {t('dari', 'of')} {pages.length} {t('halaman aktif', 'pages active')}
                   {selectedActiveCount > 0 && (
-                    <span className="text-emerald-400 ml-2">• {selectedActiveCount} selected</span>
+                    <span className="text-emerald-400 ml-2">• {selectedActiveCount} {t('dipilih', 'selected')}</span>
                   )}
                 </p>
               </div>
@@ -542,7 +549,7 @@ export function OrganizerView() {
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Organize &amp; Edit</span>
+                  <span>{t('Atur & Edit', 'Organize & Edit')}</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('fragment')}
@@ -553,7 +560,7 @@ export function OrganizerView() {
                   }`}
                 >
                   <Scissors className="w-3.5 h-3.5" />
-                  <span>Fragment / Split</span>
+                  <span>{t('Pecah / Fragmentasi', 'Fragment / Split')}</span>
                 </button>
               </div>
 
@@ -562,7 +569,7 @@ export function OrganizerView() {
                 className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3 h-3" />
-                <span>Change File</span>
+                <span>{t('Ganti File', 'Change File')}</span>
               </button>
             </div>
           </div>
@@ -572,20 +579,26 @@ export function OrganizerView() {
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-mono text-zinc-400 flex items-center gap-1 mr-1">
                 <CheckSquare className="w-3.5 h-3.5" />
-                Select:
+                {t('Pilih:', 'Select:')}
               </span>
-              {(['all', 'none', 'odd', 'even', 'invert'] as const).map((preset) => (
+              {([
+                { id: 'all', label: t('Semua', 'All') },
+                { id: 'none', label: t('Kosongkan', 'None') },
+                { id: 'odd', label: t('Ganjil', 'Odd') },
+                { id: 'even', label: t('Genap', 'Even') },
+                { id: 'invert', label: t('Balik', 'Invert') },
+              ] as const).map((preset) => (
                 <button
-                  key={preset}
-                  onClick={() => selectPreset(preset)}
-                  className="px-2 py-1 rounded bg-surface-100 border border-border hover:border-zinc-500 text-zinc-300 hover:text-white text-[11px] capitalize transition cursor-pointer"
+                  key={preset.id}
+                  onClick={() => selectPreset(preset.id)}
+                  className="px-2 py-1 rounded bg-surface-100 border border-border hover:border-zinc-500 text-zinc-300 hover:text-white text-[11px] transition cursor-pointer"
                 >
-                  {preset}
+                  {preset.label}
                 </button>
               ))}
             </div>
             <span className="text-[11px] text-zinc-500 font-mono">
-              Tip: Drag cards to reorder • Click thumbnail to select
+              {t('Tips: Seret kartu untuk ubah urutan • Klik thumbnail untuk memilih', 'Tip: Drag cards to reorder • Click thumbnail to select')}
             </span>
           </div>
 
@@ -606,7 +619,7 @@ export function OrganizerView() {
                   className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
-                  <span>Insert Images</span>
+                  <span>{t('Sisipkan Gambar', 'Insert Images')}</span>
                 </button>
 
                 <button
@@ -614,7 +627,7 @@ export function OrganizerView() {
                   className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <FilePlus2 className="w-3.5 h-3.5" />
-                  <span>Blank Page</span>
+                  <span>{t('Halaman Kosong', 'Blank Page')}</span>
                 </button>
 
                 <button
@@ -622,25 +635,25 @@ export function OrganizerView() {
                   className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
-                  <span>Reverse</span>
+                  <span>{t('Balik Urutan', 'Reverse')}</span>
                 </button>
 
                 <button
                   onClick={() => handleBatchRotate(270)}
                   className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
-                  title={selectedActiveCount > 0 ? 'Rotate selected -90°' : 'Rotate all -90°'}
+                  title={selectedActiveCount > 0 ? t('Putar halaman terpilih -90°', 'Rotate selected -90°') : t('Putar semua -90°', 'Rotate all -90°')}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>{selectedActiveCount > 0 ? `Rotate (${selectedActiveCount})` : 'Rotate All'} -90°</span>
+                  <span>{selectedActiveCount > 0 ? `${t('Putar', 'Rotate')} (${selectedActiveCount})` : t('Putar Semua', 'Rotate All')} -90°</span>
                 </button>
 
                 <button
                   onClick={() => handleBatchRotate(90)}
                   className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
-                  title={selectedActiveCount > 0 ? 'Rotate selected +90°' : 'Rotate all +90°'}
+                  title={selectedActiveCount > 0 ? t('Putar halaman terpilih +90°', 'Rotate selected +90°') : t('Putar semua +90°', 'Rotate all +90°')}
                 >
                   <RotateCw className="w-3.5 h-3.5" />
-                  <span>{selectedActiveCount > 0 ? `Rotate (${selectedActiveCount})` : 'Rotate All'} +90°</span>
+                  <span>{selectedActiveCount > 0 ? `${t('Putar', 'Rotate')} (${selectedActiveCount})` : t('Putar Semua', 'Rotate All')} +90°</span>
                 </button>
 
                 {selectedActiveCount > 0 && (
@@ -650,7 +663,7 @@ export function OrganizerView() {
                       className="px-2.5 py-1.5 rounded-md btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
-                      <span>Duplicate ({selectedActiveCount})</span>
+                      <span>{t('Duplikat', 'Duplicate')} ({selectedActiveCount})</span>
                     </button>
 
                     <button
@@ -658,7 +671,7 @@ export function OrganizerView() {
                       className="px-2.5 py-1.5 rounded-md bg-rose-950/60 border border-rose-800/60 hover:bg-rose-900/70 text-rose-200 text-xs flex items-center gap-1.5 cursor-pointer transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete ({selectedActiveCount})</span>
+                      <span>{t('Hapus', 'Delete')} ({selectedActiveCount})</span>
                     </button>
                   </>
                 )}
@@ -669,7 +682,7 @@ export function OrganizerView() {
                     className="px-2.5 py-1.5 rounded-md bg-emerald-950/50 border border-emerald-800/50 hover:bg-emerald-900/60 text-emerald-300 text-xs flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    <span>Restore ({deletedCount})</span>
+                    <span>{t('Pulihkan', 'Restore')} ({deletedCount})</span>
                   </button>
                 )}
               </div>
@@ -682,7 +695,7 @@ export function OrganizerView() {
                     className="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Extract Selected ({selectedActiveCount})</span>
+                    <span>{t('Ekstrak Pilihan', 'Extract Selected')} ({selectedActiveCount})</span>
                   </button>
                 )}
 
@@ -694,12 +707,12 @@ export function OrganizerView() {
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving...</span>
+                      <span>{t('Menyimpan...', 'Saving...')}</span>
                     </>
                   ) : (
                     <>
                       <Save className="w-3.5 h-3.5" />
-                      <span>Export PDF</span>
+                      <span>{t('Ekspor PDF', 'Export PDF')}</span>
                     </>
                   )}
                 </button>
@@ -713,10 +726,10 @@ export function OrganizerView() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {[
-                    { id: 'single', label: 'Every Page (1 by 1)' },
-                    { id: 'chunk', label: 'Every N Pages' },
-                    { id: 'ranges', label: 'Custom Ranges' },
-                    { id: 'selected', label: `Selected Pages (${selectedActiveCount})` },
+                    { id: 'single', label: t('Tiap Halaman (1 per 1)', 'Every Page (1 by 1)') },
+                    { id: 'chunk', label: t('Tiap N Halaman', 'Every N Pages') },
+                    { id: 'ranges', label: t('Rentang Kustom', 'Custom Ranges') },
+                    { id: 'selected', label: `${t('Halaman Terpilih', 'Selected Pages')} (${selectedActiveCount})` },
                   ].map((mode) => (
                     <button
                       key={mode.id}
@@ -743,12 +756,17 @@ export function OrganizerView() {
                   {isFragmenting ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Fragmenting...</span>
+                      <span>{t('Memecah PDF...', 'Fragmenting...')}</span>
                     </>
                   ) : (
                     <>
                       <Scissors className="w-3.5 h-3.5" />
-                      <span>Fragment into {fragmentPlan.length} PDF{fragmentPlan.length !== 1 ? 's' : ''}</span>
+                      <span>
+                        {t(
+                          `Pecah Jadi ${fragmentPlan.length} PDF`,
+                          `Fragment into ${fragmentPlan.length} PDF${fragmentPlan.length !== 1 ? 's' : ''}`
+                        )}
+                      </span>
                     </>
                   )}
                 </button>
@@ -823,10 +841,16 @@ export function OrganizerView() {
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border">
                     <div>
                       <h3 className="text-xs font-semibold text-white uppercase tracking-wider font-mono">
-                        Ready: {fragmentResults.length} PDF File{fragmentResults.length !== 1 ? 's' : ''}
+                        {t(
+                          `Siap: ${fragmentResults.length} File PDF`,
+                          `Ready: ${fragmentResults.length} PDF File${fragmentResults.length !== 1 ? 's' : ''}`
+                        )}
                       </h3>
                       <p className="text-[11px] text-zinc-400">
-                        Download all PDFs directly at once or pick individual files below.
+                        {t(
+                          'Unduh semua PDF langsung sekaligus atau pilih file satu per satu di bawah.',
+                          'Download all PDFs directly at once or pick individual files below.'
+                        )}
                       </p>
                     </div>
 
@@ -839,12 +863,12 @@ export function OrganizerView() {
                         {downloadProgress ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Downloading {downloadProgress.done}/{downloadProgress.total}...</span>
+                            <span>{t('Mengunduh', 'Downloading')} {downloadProgress.done}/{downloadProgress.total}...</span>
                           </>
                         ) : (
                           <>
                             <Download className="w-3.5 h-3.5" />
-                            <span>Download All ({fragmentResults.length} PDFs)</span>
+                            <span>{t(`Unduh Semua (${fragmentResults.length} PDF)`, `Download All (${fragmentResults.length} PDFs)`)}</span>
                           </>
                         )}
                       </button>
@@ -930,14 +954,14 @@ export function OrganizerView() {
           onClose={() => setShowResultModal(false)}
           onDownload={() => downloadUint8Array(processedResult.bytes, processedResult.filename)}
           onReset={handleReset}
-          title="Document successfully exported"
+          title={t('Dokumen berhasil diekspor', 'Document successfully exported')}
           filename={processedResult.filename}
           fileSize={processedResult.bytes.byteLength}
           stats={[
-            { label: 'Original pages', value: pages.length },
-            { label: 'Exported pages', value: processedResult.pageCount },
+            { label: t('Halaman asli', 'Original pages'), value: pages.length },
+            { label: t('Halaman diekspor', 'Exported pages'), value: processedResult.pageCount },
           ]}
-          downloadLabel="Download PDF"
+          downloadLabel={t('Unduh PDF', 'Download PDF')}
         />
       )}
     </div>

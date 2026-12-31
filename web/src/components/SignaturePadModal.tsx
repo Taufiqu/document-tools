@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { X, Check, RotateCcw, PenTool, Eraser, Undo2 } from 'lucide-react';
 import { trimCanvas } from '@/lib/pdf-signer';
+import { useI18n } from '@/lib/i18n';
 
 interface SignaturePadModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const STROKE_WIDTHS = [
 ];
 
 export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModalProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [selectedColor, setSelectedColor] = useState('#09090b');
@@ -214,8 +216,8 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
               <PenTool className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-white">Gambar Tanda Tangan</h3>
-              <p className="text-[11px] text-zinc-400">Gunakan mouse, stylus, atau sentuhan layar</p>
+              <h3 className="text-sm font-semibold text-white">{t('Gambar Tanda Tangan', 'Draw Signature')}</h3>
+              <p className="text-[11px] text-zinc-400">{t('Gunakan mouse, stylus, atau sentuhan layar', 'Use mouse, stylus, or touch')}</p>
             </div>
           </div>
 
@@ -231,7 +233,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           {/* Colors */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-zinc-400 font-mono mr-1">Tinta:</span>
+            <span className="text-[11px] text-zinc-400 font-mono mr-1">{t('Tinta:', 'Ink:')}</span>
             {INK_COLORS.map((c) => (
               <button
                 key={c.id}
@@ -252,7 +254,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
 
           {/* Stroke Width */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-zinc-400 font-mono mr-1">Ketebalan:</span>
+            <span className="text-[11px] text-zinc-400 font-mono mr-1">{t('Ketebalan:', 'Thickness:')}</span>
             {STROKE_WIDTHS.map((w) => (
               <button
                 key={w.id}
@@ -284,8 +286,8 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
           {!hasContent && (
             <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center text-zinc-400 select-none">
               <PenTool className="w-6 h-6 mb-1.5 opacity-40" />
-              <span className="text-xs font-medium">Bubuhi tanda tangan Anda di sini</span>
-              <span className="text-[10px] opacity-70">Background otomatis transparan</span>
+              <span className="text-xs font-medium">{t('Bubuhi tanda tangan Anda di sini', 'Sign here')}</span>
+              <span className="text-[10px] opacity-70">{t('Background otomatis transparan', 'Background is automatically transparent')}</span>
             </div>
           )}
 
@@ -295,7 +297,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
               type="button"
               onClick={handleUndo}
               disabled={history.length === 0}
-              title="Undo Goresan"
+              title={t('Undo Goresan', 'Undo Stroke')}
               className="p-1.5 rounded-md bg-zinc-900/80 hover:bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-700/80 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shadow-sm"
             >
               <Undo2 className="w-3.5 h-3.5" />
@@ -304,7 +306,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
               type="button"
               onClick={handleClear}
               disabled={!hasContent}
-              title="Hapus Semua"
+              title={t('Hapus Semua', 'Clear All')}
               className="p-1.5 rounded-md bg-zinc-900/80 hover:bg-zinc-900 text-zinc-300 hover:text-rose-400 border border-zinc-700/80 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shadow-sm"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -319,7 +321,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
             onClick={onClose}
             className="px-3.5 py-2 rounded-lg text-xs font-medium btn-secondary cursor-pointer"
           >
-            Batal
+            {t('Batal', 'Cancel')}
           </button>
           <button
             type="button"
@@ -328,7 +330,7 @@ export function SignaturePadModal({ isOpen, onClose, onSave }: SignaturePadModal
             className="px-4 py-2 rounded-lg text-xs font-medium btn-primary flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-subtle"
           >
             <Check className="w-3.5 h-3.5" />
-            <span>Gunakan Tanda Tangan</span>
+            <span>{t('Gunakan Tanda Tangan', 'Use Signature')}</span>
           </button>
         </div>
       </div>

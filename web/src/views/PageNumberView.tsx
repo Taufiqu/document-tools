@@ -8,8 +8,11 @@ import {
   PageNumberPosition,
 } from '@/lib/pdf-engine';
 import { Hash, Sliders, Loader2 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function PageNumberView() {
+  const { dict } = useI18n();
+  const p = dict.pageNumber;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -37,7 +40,7 @@ export function PageNumberView() {
       const count = await getPdfPageCount(bytes);
       setPageCount(count);
     } catch (err) {
-      alert(`Failed to load PDF: ${err}`);
+      alert(`${p.loadError}: ${err}`);
     }
   };
 
@@ -60,7 +63,7 @@ export function PageNumberView() {
       setResultFilename(filename);
       setShowResultModal(true);
     } catch (err) {
-      alert(`Failed to apply page numbering: ${err}`);
+      alert(`${p.applyError}: ${err}`);
     } finally {
       setIsProcessing(false);
     }
@@ -78,11 +81,11 @@ export function PageNumberView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <Hash className="w-3.5 h-3.5" />
-          <span>MODULE / PDF PAGE NUMBERING</span>
+          <span>{p.moduleLabel}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Add Page Numbers</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-white">{p.title}</h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Insert customizable page numbers, bates numbering, or header/footer indexes.
+          {p.subtitle}
         </p>
       </div>
 
@@ -91,8 +94,8 @@ export function PageNumberView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Select or drop a PDF file"
-          subtitle="Choose one document to apply page numbers"
+          title={p.dropTitle}
+          subtitle={p.dropSubtitle}
         />
       ) : (
         <div className="space-y-4">
@@ -101,7 +104,7 @@ export function PageNumberView() {
             <div>
               <p className="text-xs font-medium text-white truncate max-w-sm">{selectedFile.name}</p>
               <p className="text-[11px] font-mono text-zinc-400">
-                {pageCount} pages • {formatBytes(selectedFile.size)}
+                {pageCount} {p.pages} • {formatBytes(selectedFile.size)}
               </p>
             </div>
 
@@ -109,7 +112,7 @@ export function PageNumberView() {
               onClick={handleReset}
               className="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-md btn-secondary cursor-pointer"
             >
-              Change File
+              {p.changeFile}
             </button>
           </div>
 
@@ -117,20 +120,20 @@ export function PageNumberView() {
           <div className="p-4 rounded-xl bg-surface-200 border border-border space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-              <h3 className="text-xs font-semibold text-white">Numbering Configuration</h3>
+              <h3 className="text-xs font-semibold text-white">{p.configTitle}</h3>
             </div>
 
             {/* Position Picker */}
             <div className="space-y-1.5">
-              <label className="text-xs text-zinc-400 block">Position on Page</label>
+              <label className="text-xs text-zinc-400 block">{p.positionLabel}</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'top-left', label: 'Top Left' },
-                  { id: 'top-center', label: 'Top Center' },
-                  { id: 'top-right', label: 'Top Right' },
-                  { id: 'bottom-left', label: 'Bottom Left' },
-                  { id: 'bottom-center', label: 'Bottom Center' },
-                  { id: 'bottom-right', label: 'Bottom Right' },
+                  { id: 'top-left', label: p.positions.topLeft },
+                  { id: 'top-center', label: p.positions.topCenter },
+                  { id: 'top-right', label: p.positions.topRight },
+                  { id: 'bottom-left', label: p.positions.bottomLeft },
+                  { id: 'bottom-center', label: p.positions.bottomCenter },
+                  { id: 'bottom-right', label: p.positions.bottomRight },
                 ].map((pos) => (
                   <button
                     key={pos.id}
@@ -150,7 +153,7 @@ export function PageNumberView() {
 
             {/* Format Preset Picker & Custom Input */}
             <div className="space-y-1.5">
-              <label className="text-xs text-zinc-400 block">Format Pattern</label>
+              <label className="text-xs text-zinc-400 block">{p.formatLabel}</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2">
                 {[
                   { label: 'Page 1 of 10', tpl: 'Page {n} of {total}' },
@@ -177,11 +180,11 @@ export function PageNumberView() {
                 type="text"
                 value={formatTemplate}
                 onChange={(e) => setFormatTemplate(e.target.value)}
-                placeholder="Template: {n} = page number, {total} = total pages"
+                placeholder={p.formatPlaceholder}
                 className="w-full px-3 py-2 rounded-lg bg-surface-100 border border-border text-white text-xs font-mono focus:outline-none focus:border-zinc-400"
               />
               <p className="text-[10px] font-mono text-zinc-500">
-                Use <code className="text-zinc-300">{"{n}"}</code> for current page and <code className="text-zinc-300">{"{total}"}</code> for page count.
+                {p.formatHintPrefix} <code className="text-zinc-300">{"{n}"}</code> {p.formatHintMiddle} <code className="text-zinc-300">{"{total}"}</code> {p.formatHintSuffix}
               </p>
             </div>
 
@@ -197,14 +200,14 @@ export function PageNumberView() {
                   className="accent-zinc-200 cursor-pointer w-4 h-4"
                 />
                 <label htmlFor="skipCover" className="text-xs text-zinc-300 cursor-pointer select-none">
-                  Skip Cover (Page 1)
+                  {p.skipCover}
                 </label>
               </div>
 
               {/* Start Number */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Start Number</span>
+                  <span>{p.startNumber}</span>
                   <span className="font-mono text-zinc-200">{startNumber}</span>
                 </div>
                 <input
@@ -220,7 +223,7 @@ export function PageNumberView() {
               {/* Font Size */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Font Size</span>
+                  <span>{p.fontSize}</span>
                   <span className="font-mono text-zinc-200">{fontSize} pt</span>
                 </div>
                 <input
@@ -243,10 +246,10 @@ export function PageNumberView() {
               {isProcessing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Numbering pages in RAM...</span>
+                  <span>{p.numberingRam}</span>
                 </>
               ) : (
-                <span>Add Page Numbers to {pageCount} Pages</span>
+                <span>{p.applyButton.replace('{count}', String(pageCount))}</span>
               )}
             </button>
           </div>
@@ -260,15 +263,15 @@ export function PageNumberView() {
           onClose={() => setShowResultModal(false)}
           onDownload={() => downloadUint8Array(resultBytes, resultFilename)}
           onReset={handleReset}
-          title="Page numbers applied"
+          title={p.resultTitle}
           filename={resultFilename}
           fileSize={resultBytes.byteLength}
           stats={[
-            { label: 'Position', value: position },
-            { label: 'Template', value: formatTemplate },
-            { label: 'Cover skipped', value: skipCover ? 'Yes' : 'No' },
+            { label: p.positionStat, value: position },
+            { label: p.templateStat, value: formatTemplate },
+            { label: p.coverSkippedStat, value: skipCover ? p.yes : p.no },
           ]}
-          downloadLabel="Download Numbered PDF"
+          downloadLabel={p.downloadLabel}
         />
       )}
     </div>

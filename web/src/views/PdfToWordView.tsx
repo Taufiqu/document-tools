@@ -23,8 +23,10 @@ import {
   Maximize2,
   RefreshCw,
 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function PdfToWordView() {
+  const { t } = useI18n();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -60,7 +62,7 @@ export function PdfToWordView() {
       setPageCount(count);
       setConversionResult(null);
     } catch (err) {
-      alert(`Gagal memuat dokumen PDF: ${err}`);
+      alert(`${t('Gagal memuat dokumen PDF', 'Failed to load PDF document')}: ${err}`);
     }
   };
 
@@ -68,7 +70,7 @@ export function PdfToWordView() {
     if (!rawPdfBytes || !selectedFile) return;
 
     setIsConverting(true);
-    setProgressText('Mempersiapkan dokumen di RAM...');
+    setProgressText(t('Mempersiapkan dokumen di RAM...', 'Preparing document in RAM...'));
     setCurrentProgress({ current: 0, total: pageCount });
 
     try {
@@ -88,7 +90,7 @@ export function PdfToWordView() {
       setConversionResult(result);
       setShowResultModal(true);
     } catch (err) {
-      alert(`Gagal mengonversi PDF ke Word: ${err instanceof Error ? err.message : String(err)}`);
+      alert(`${t('Gagal mengonversi PDF ke Word', 'Failed to convert PDF to Word')}: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setIsConverting(false);
       setProgressText('');
@@ -114,14 +116,16 @@ export function PdfToWordView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <FileText className="w-3.5 h-3.5 text-blue-400" />
-          <span>MODUL / PDF TO WORD</span>
+          <span>{t('MODUL / PDF KE WORD', 'MODULE / PDF TO WORD')}</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-semibold text-white">
-          Konversi PDF ke Word (.docx)
+          {t('Konversi PDF ke Word (.docx)', 'Convert PDF to Word (.docx)')}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-          Ubah dokumen PDF menjadi format Microsoft Word (.docx) yang dapat diedit, mempertahankan
-          paragraf, perataan, tabel, dan tata letak secara 100% lokal di browser.
+          {t(
+            'Ubah dokumen PDF menjadi format Microsoft Word (.docx) yang dapat diedit, mempertahankan paragraf, perataan, tabel, dan tata letak secara 100% lokal di browser.',
+            'Convert PDF documents into editable Microsoft Word (.docx) files while preserving paragraphs, alignment, tables, and layout 100% locally in your browser.'
+          )}
         </p>
       </div>
 
@@ -130,8 +134,8 @@ export function PdfToWordView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Pilih atau seret berkas PDF di sini"
-          subtitle="Diproses 100% di memori browser (RAM) tanpa diunggah ke server"
+          title={t('Pilih atau seret berkas PDF di sini', 'Select or drop a PDF file here')}
+          subtitle={t('Diproses 100% di memori browser (RAM) tanpa diunggah ke server', 'Processed 100% in browser memory (RAM) without server uploads')}
         />
       ) : (
         <div className="space-y-5">
@@ -146,7 +150,7 @@ export function PdfToWordView() {
                   {selectedFile.name}
                 </p>
                 <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                  {pageCount} Halaman • {formatBytes(selectedFile.size)}
+                  {pageCount} {t('Halaman', 'Pages')} • {formatBytes(selectedFile.size)}
                 </p>
               </div>
             </div>
@@ -156,7 +160,7 @@ export function PdfToWordView() {
               disabled={isConverting}
               className="text-xs text-zinc-400 hover:text-white px-3 py-1.5 rounded-md btn-secondary cursor-pointer disabled:opacity-50"
             >
-              Ganti Berkas
+              {t('Ganti Berkas', 'Change File')}
             </button>
           </div>
 
@@ -164,7 +168,7 @@ export function PdfToWordView() {
           <div className="p-4 sm:p-5 rounded-xl bg-surface-200 border border-border space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-              <h3 className="text-xs font-semibold text-white">Metode Konversi Dokumen</h3>
+              <h3 className="text-xs font-semibold text-white">{t('Metode Konversi Dokumen', 'Document Conversion Mode')}</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -180,12 +184,15 @@ export function PdfToWordView() {
                 <div className="flex items-center justify-between mb-2">
                   <FileEdit className={`w-4 h-4 ${mode === 'structured' ? 'text-blue-400' : 'text-zinc-400'}`} />
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">
-                    Rekomendasi
+                    {t('Rekomendasi', 'Recommended')}
                   </span>
                 </div>
-                <h4 className="text-xs font-semibold text-zinc-100 mb-1">Teks &amp; Tabel Asli (Editable)</h4>
+                <h4 className="text-xs font-semibold text-zinc-100 mb-1">{t('Teks & Tabel Asli (Editable)', 'Native Text & Tables (Editable)')}</h4>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Ekstraksi semantik ke teks dan tabel Word asli dengan border rapi, siap diedit langsung tanpa gambar.
+                  {t(
+                    'Ekstraksi semantik ke teks dan tabel Word asli dengan border rapi, siap diedit langsung tanpa gambar.',
+                    'Semantic extraction into editable Word text and native tables with clean borders.'
+                  )}
                 </p>
               </div>
 
@@ -201,12 +208,15 @@ export function PdfToWordView() {
                 <div className="flex items-center justify-between mb-2">
                   <Layers className={`w-4 h-4 ${mode === 'hybrid' ? 'text-blue-400' : 'text-zinc-400'}`} />
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-700/50 text-zinc-300">
-                    Teks Mengalir
+                    {t('Teks Mengalir', 'Flowing Text')}
                   </span>
                 </div>
-                <h4 className="text-xs font-semibold text-zinc-100 mb-1">Teks Polos Paragraf</h4>
+                <h4 className="text-xs font-semibold text-zinc-100 mb-1">{t('Teks Polos Paragraf', 'Plain Flowing Paragraphs')}</h4>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Mengekstrak teks paragraf secara berurutan dan mengalir tanpa tabel (cocok untuk artikel &amp; laporan).
+                  {t(
+                    'Mengekstrak teks paragraf secara berurutan dan mengalir tanpa tabel (cocok untuk artikel & laporan).',
+                    'Extracts flowing paragraph text sequentially without tables (ideal for articles & reports).'
+                  )}
                 </p>
               </div>
 
@@ -222,12 +232,15 @@ export function PdfToWordView() {
                 <div className="flex items-center justify-between mb-2">
                   <Maximize2 className={`w-4 h-4 ${mode === 'visual' ? 'text-blue-400' : 'text-zinc-400'}`} />
                   <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">
-                    Scan Murni
+                    {t('Scan Murni', 'Pure Scan')}
                   </span>
                 </div>
-                <h4 className="text-xs font-semibold text-zinc-100 mb-1">Replika Gambar Visual</h4>
+                <h4 className="text-xs font-semibold text-zinc-100 mb-1">{t('Replika Gambar Visual', 'Visual Image Replica')}</h4>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Menyalin tampilan halaman sebagai gambar di berkas Word (khusus scan kamera tanpa teks).
+                  {t(
+                    'Menyalin tampilan halaman sebagai gambar di berkas Word (khusus scan kamera tanpa teks).',
+                    'Copies page appearance as images inside the Word file (best for camera scans without selectable text).'
+                  )}
                 </p>
               </div>
             </div>
@@ -235,7 +248,7 @@ export function PdfToWordView() {
             {/* Fine-Tuning Options */}
             <div className="pt-3 border-t border-border/80 space-y-3">
               <h4 className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
-                Opsi Ekstraksi Layout
+                {t('Opsi Ekstraksi Layout', 'Layout Extraction Options')}
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -247,9 +260,9 @@ export function PdfToWordView() {
                     className="rounded border-zinc-600 text-blue-500 focus:ring-0 focus:ring-offset-0 bg-surface-200"
                   />
                   <div>
-                    <span className="text-xs font-medium text-zinc-200 block">Deteksi Tabel Otomatis</span>
+                    <span className="text-xs font-medium text-zinc-200 block">{t('Deteksi Tabel Otomatis', 'Auto-Detect Tables')}</span>
                     <span className="text-[10px] text-zinc-400 block">
-                      Mengonversi kolom sejajar menjadi tabel Word asli
+                      {t('Mengonversi kolom sejajar menjadi tabel Word asli', 'Converts aligned columns into native Word tables')}
                     </span>
                   </div>
                 </label>
@@ -262,9 +275,9 @@ export function PdfToWordView() {
                     className="rounded border-zinc-600 text-blue-500 focus:ring-0 focus:ring-offset-0 bg-surface-200"
                   />
                   <div>
-                    <span className="text-xs font-medium text-zinc-200 block">Deteksi Judul & Heading</span>
+                    <span className="text-xs font-medium text-zinc-200 block">{t('Deteksi Judul & Heading', 'Detect Headings')}</span>
                     <span className="text-[10px] text-zinc-400 block">
-                      Menerapkan heading level berdasarkan ukuran teks
+                      {t('Menerapkan heading level berdasarkan ukuran teks', 'Applies heading levels based on font size')}
                     </span>
                   </div>
                 </label>
@@ -277,26 +290,26 @@ export function PdfToWordView() {
                     className="rounded border-zinc-600 text-blue-500 focus:ring-0 focus:ring-offset-0 bg-surface-200"
                   />
                   <div>
-                    <span className="text-xs font-medium text-zinc-200 block">Pertahankan Pembatas Halaman</span>
+                    <span className="text-xs font-medium text-zinc-200 block">{t('Pertahankan Pembatas Halaman', 'Preserve Page Breaks')}</span>
                     <span className="text-[10px] text-zinc-400 block">
-                      Menyisipkan page break sesuai nomor halaman PDF
+                      {t('Menyisipkan page break sesuai nomor halaman PDF', 'Inserts page breaks matching PDF pages')}
                     </span>
                   </div>
                 </label>
 
                 <div className="p-2.5 rounded-lg bg-surface-100 border border-border">
                   <label className="text-xs font-medium text-zinc-200 block mb-1">
-                    Font Dokumen Default
+                    {t('Font Dokumen Default', 'Default Document Font')}
                   </label>
                   <select
                     value={defaultFont}
                     onChange={(e) => setDefaultFont(e.target.value)}
                     className="w-full text-xs bg-surface-200 border border-border rounded px-2 py-1 text-zinc-200 focus:outline-none focus:border-zinc-500"
                   >
-                    <option value="Calibri">Calibri (Standar Modern)</option>
+                    <option value="Calibri">Calibri ({t('Standar Modern', 'Modern Standard')})</option>
                     <option value="Arial">Arial (Clean Sans-Serif)</option>
-                    <option value="Times New Roman">Times New Roman (Formal / Skripsi)</option>
-                    <option value="Georgia">Georgia (Serif Elegan)</option>
+                    <option value="Times New Roman">Times New Roman ({t('Formal / Skripsi', 'Formal / Academic')})</option>
+                    <option value="Georgia">Georgia ({t('Serif Elegan', 'Classic Serif')})</option>
                     <option value="Segoe UI">Segoe UI</option>
                   </select>
                 </div>
@@ -313,12 +326,12 @@ export function PdfToWordView() {
                 {isConverting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>{progressText || 'Memproses di RAM...'}</span>
+                    <span>{progressText || t('Memproses di RAM...', 'Processing in RAM...')}</span>
                   </>
                 ) : (
                   <>
                     <Download className="w-4 h-4" />
-                    <span>Konversi Sekarang ke Word (.docx)</span>
+                    <span>{t('Konversi Sekarang ke Word (.docx)', 'Convert to Word (.docx)')}</span>
                   </>
                 )}
               </button>
@@ -348,10 +361,11 @@ export function PdfToWordView() {
           <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 flex items-start gap-3">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <div className="text-xs text-zinc-300 leading-relaxed">
-              <span className="font-semibold text-emerald-300">100% Client-Side Memory Processing: </span>
-              File PDF Anda diuraikan dan disusun ulang menjadi berkas Word (.docx) langsung di RAM
-              komputer/ponsel Anda melalui WebAssembly. Tidak ada berkas yang pernah dikirim ke
-              cloud atau server pihak ketiga mana pun.
+              <span className="font-semibold text-emerald-300">{t('100% Pemrosesan Memori Sisi Klien: ', '100% Client-Side Memory Processing: ')}</span>
+              {t(
+                'File PDF Anda diuraikan dan disusun ulang menjadi berkas Word (.docx) langsung di RAM komputer/ponsel Anda melalui WebAssembly. Tidak ada berkas yang pernah dikirim ke cloud atau server pihak ketiga mana pun.',
+                'Your PDF is parsed and reconstructed into a Word (.docx) file directly inside your device RAM via WebAssembly. No file is ever sent to any cloud or third-party server.'
+              )}
             </div>
           </div>
         </div>
@@ -364,24 +378,24 @@ export function PdfToWordView() {
           onClose={() => setShowResultModal(false)}
           onDownload={handleDownload}
           onReset={handleReset}
-          title="Konversi Berhasil!"
+          title={t('Konversi Berhasil!', 'Conversion Complete!')}
           filename={conversionResult.filename}
           fileSize={conversionResult.fileSize}
           stats={[
-            { label: 'Jumlah Halaman', value: `${conversionResult.pageCount} halaman` },
-            { label: 'Paragraf Terformat', value: `${conversionResult.paragraphCount} blok` },
-            { label: 'Tabel Terdeteksi', value: `${conversionResult.tableCount} tabel` },
+            { label: t('Jumlah Halaman', 'Page Count'), value: `${conversionResult.pageCount} ${t('halaman', 'pages')}` },
+            { label: t('Paragraf Terformat', 'Formatted Paragraphs'), value: `${conversionResult.paragraphCount} ${t('blok', 'blocks')}` },
+            { label: t('Tabel Terdeteksi', 'Detected Tables'), value: `${conversionResult.tableCount} ${t('tabel', 'tables')}` },
             {
-              label: 'Mode Konversi',
+              label: t('Mode Konversi', 'Conversion Mode'),
               value:
                 conversionResult.mode === 'structured'
-                  ? 'Format Rapi (Editable)'
+                  ? t('Format Rapi (Editable)', 'Structured (Editable)')
                   : conversionResult.mode === 'hybrid'
-                  ? 'Hibrida (Teks + Gambar)'
-                  : 'Presisi Visual (Replika)',
+                  ? t('Hibrida (Teks + Gambar)', 'Hybrid (Text + Images)')
+                  : t('Presisi Visual (Replika)', 'Visual Precision (Replica)'),
             },
           ]}
-          downloadLabel="Unduh File Word (.docx)"
+          downloadLabel={t('Unduh File Word (.docx)', 'Download Word File (.docx)')}
         />
       )}
     </div>

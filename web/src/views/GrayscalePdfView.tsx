@@ -5,8 +5,11 @@ import { fileToUint8Array, downloadUint8Array, formatBytes } from '@/lib/utils';
 import { getPdfPageCount } from '@/lib/pdf-engine';
 import { renderPdfToGrayscalePdf } from '@/lib/pdf-renderer';
 import { Printer, Sliders, Loader2 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function GrayscalePdfView() {
+  const { dict } = useI18n();
+  const g = dict.grayscalePdf;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -31,14 +34,14 @@ export function GrayscalePdfView() {
       const count = await getPdfPageCount(bytes);
       setPageCount(count);
     } catch (err) {
-      alert(`Failed to load PDF: ${err}`);
+      alert(`${g.loadError}: ${err}`);
     }
   };
 
   const handleConvertGrayscale = async () => {
     if (!rawPdfBytes || !selectedFile) return;
     setIsProcessing(true);
-    setProgressText('Converting pages to Grayscale...');
+    setProgressText(g.convertingRam);
 
     try {
       const bAndWBytes = await renderPdfToGrayscalePdf(
@@ -47,7 +50,9 @@ export function GrayscalePdfView() {
         brightness,
         2.0,
         (current, total) => {
-          setProgressText(`Converting page ${current} of ${total}...`);
+          setProgressText(
+            g.convertingPage.replace('{current}', String(current)).replace('{total}', String(total))
+          );
         }
       );
 
@@ -56,7 +61,7 @@ export function GrayscalePdfView() {
       setResultFilename(filename);
       setShowResultModal(true);
     } catch (err) {
-      alert(`Failed to convert PDF: ${err}`);
+      alert(`${g.convertError}: ${err}`);
     } finally {
       setIsProcessing(false);
       setProgressText('');
@@ -75,11 +80,11 @@ export function GrayscalePdfView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <Printer className="w-3.5 h-3.5" />
-          <span>MODULE / PDF GRAYSCALE & PRINT OPTIMIZER</span>
+          <span>{g.moduleLabel}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">PDF Grayscale & Print Optimizer</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-white">{g.title}</h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Transform color documents into high-contrast monochrome PDF to save printer ink and clean up scanned pages.
+          {g.subtitle}
         </p>
       </div>
 
@@ -88,8 +93,8 @@ export function GrayscalePdfView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Select or drop a PDF file"
-          subtitle="All pages will be converted to monochrome grayscale in RAM"
+          title={g.dropTitle}
+          subtitle={g.dropSubtitle}
         />
       ) : (
         <div className="space-y-4">
@@ -98,7 +103,7 @@ export function GrayscalePdfView() {
             <div>
               <p className="text-xs font-medium text-white truncate max-w-sm">{selectedFile.name}</p>
               <p className="text-[11px] font-mono text-zinc-400">
-                {pageCount} pages • {formatBytes(selectedFile.size)}
+                {pageCount} {g.pages} • {formatBytes(selectedFile.size)}
               </p>
             </div>
 
@@ -106,7 +111,7 @@ export function GrayscalePdfView() {
               onClick={handleReset}
               className="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-md btn-secondary cursor-pointer"
             >
-              Change File
+              {g.changeFile}
             </button>
           </div>
 
@@ -114,14 +119,14 @@ export function GrayscalePdfView() {
           <div className="p-4 rounded-xl bg-surface-200 border border-border space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-              <h3 className="text-xs font-semibold text-white">Luminance & Contrast Adjustments</h3>
+              <h3 className="text-xs font-semibold text-white">{g.settingsTitle}</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Contrast */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Contrast Boost</span>
+                  <span>{g.contrastLabel}</span>
                   <span className="font-mono text-zinc-200">{contrast.toFixed(1)}x</span>
                 </div>
                 <input
@@ -134,14 +139,14 @@ export function GrayscalePdfView() {
                   className="w-full accent-zinc-200 cursor-pointer"
                 />
                 <p className="text-[10px] font-mono text-zinc-500">
-                  Higher contrast makes background artifacts whiter and text crisper.
+                  {g.contrastHint}
                 </p>
               </div>
 
               {/* Brightness */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Brightness Offset</span>
+                  <span>{g.brightnessLabel}</span>
                   <span className="font-mono text-zinc-200">{brightness > 0 ? `+${brightness}` : brightness}</span>
                 </div>
                 <input
@@ -154,7 +159,7 @@ export function GrayscalePdfView() {
                   className="w-full accent-zinc-200 cursor-pointer"
                 />
                 <p className="text-[10px] font-mono text-zinc-500">
-                  Adjust overall document brightness.
+                  {g.brightnessHint}
                 </p>
               </div>
             </div>
@@ -167,10 +172,10 @@ export function GrayscalePdfView() {
               {isProcessing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{progressText || 'Processing pages...'}</span>
+                  <span>{progressText || dict.common.processing}</span>
                 </>
               ) : (
-                <span>Convert {pageCount} Pages to B&W Grayscale</span>
+                <span>{g.convertButton.replace('{count}', String(pageCount))}</span>
               )}
             </button>
           </div>
@@ -184,15 +189,15 @@ export function GrayscalePdfView() {
           onClose={() => setShowResultModal(false)}
           onDownload={() => downloadUint8Array(resultBytes, resultFilename)}
           onReset={handleReset}
-          title="Document converted to Grayscale"
+          title={g.resultTitle}
           filename={resultFilename}
           fileSize={resultBytes.byteLength}
           stats={[
-            { label: 'Color space', value: 'Monochrome Grayscale' },
-            { label: 'Pages converted', value: `${pageCount} pages` },
-            { label: 'Contrast', value: `${contrast.toFixed(1)}x` },
+            { label: g.colorSpaceLabel, value: g.colorSpaceValue },
+            { label: g.pagesConvertedLabel, value: `${pageCount} ${g.pages}` },
+            { label: g.contrastStatLabel, value: `${contrast.toFixed(1)}x` },
           ]}
-          downloadLabel="Download Grayscale PDF"
+          downloadLabel={g.downloadLabel}
         />
       )}
     </div>

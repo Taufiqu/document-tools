@@ -20,186 +20,266 @@ import {
   PenTool,
   EyeOff,
   FileImage,
+  ScanText,
 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 interface OverviewViewProps {
   onSelectTool: (toolId: string) => void;
 }
 
 export function OverviewView({ onSelectTool }: OverviewViewProps) {
+  const { t } = useI18n();
+
   const toolGroups = [
     {
       id: 'pdf',
-      title: 'PDF Tools',
-      description: 'Atur, optimalkan, dan amankan dokumen PDF.',
+      title: t('Alat PDF', 'PDF Tools'),
+      description: t('Atur, pecah, optimalkan, dan amankan dokumen PDF.', 'Organize, split, optimize, and secure PDF documents.'),
       tools: [
         {
           id: 'organizer',
-          title: 'PDF Organizer & Fragmentation',
-          description: 'Reorder, rotate, duplicate, insert pages/images, extract selections, or fragment PDFs into multiple direct PDFs.',
+          title: t('Atur & Pecah PDF (Fragmentation)', 'PDF Organizer & Fragmentation'),
+          description: t(
+            'Susun ulang, putar, duplikat, sisipkan halaman/gambar, ekstrak pilihan, atau pecah PDF menjadi banyak file PDF langsung.',
+            'Reorder, rotate, duplicate, insert pages/images, extract selections, or fragment PDFs into multiple direct PDFs.'
+          ),
           icon: FileText,
-          tag: 'All-in-One',
+          tag: t('Serba Bisa', 'All-in-One'),
         },
         {
           id: 'pdf-signer',
-          title: 'PDF Signer & Materai',
-          description: 'Bubuhi tanda tangan digital, pasang E-Materai, dan stempel instansi secara presisi dengan live positioning.',
+          title: t('Tanda Tangan & E-Materai', 'PDF Signer & Materai'),
+          description: t(
+            'Bubuhi tanda tangan digital, pasang E-Materai, dan stempel instansi secara presisi dengan penempatan visual.',
+            'Add digital signatures, E-Materai, and official stamps with precise live visual placement.'
+          ),
           icon: PenTool,
-          tag: 'Digital Sign',
+          tag: t('Tanda Tangan', 'Digital Sign'),
         },
         {
           id: 'pdf-redact',
-          title: 'PDF Redact & Sensor',
-          description: 'Sensor NIK KTP, rekening, dan data sensitif secara permanen (anti-leak) dengan mode secure burn-in.',
+          title: t('Sensor & Redact PDF', 'PDF Redact & Sensor'),
+          description: t(
+            'Sensor NIK KTP, rekening, dan data sensitif secara permanen (anti-bocor) dengan mode burn-in aman.',
+            'Permanently redact ID numbers, bank accounts, and sensitive data with secure anti-leak burn-in.'
+          ),
           icon: EyeOff,
-          tag: 'Privacy Shield',
+          tag: t('Privasi', 'Privacy Shield'),
         },
         {
           id: 'merge',
-          title: 'PDF Merger',
-          description: 'Combine multiple PDF documents into one with standardized paper scales (A4, F4, Letter).',
+          title: t('Gabung PDF', 'PDF Merger'),
+          description: t(
+            'Gabungkan banyak dokumen PDF menjadi satu dengan ukuran kertas terstandar (A4, F4, Letter).',
+            'Combine multiple PDF documents into one with standardized paper scales (A4, F4, Letter).'
+          ),
           icon: Layers,
-          tag: 'Standardized',
+          tag: t('Terstandar', 'Standardized'),
         },
         {
           id: 'compress-pdf',
-          title: 'PDF Compressor',
-          description: 'Reduce PDF file weights directly in RAM with Extreme, Recommended, or Mild presets.',
+          title: t('Kompres PDF', 'PDF Compressor'),
+          description: t(
+            'Perkecil ukuran file PDF langsung di RAM dengan preset Ekstrem, Rekomendasi, atau Ringan.',
+            'Reduce PDF file weights directly in RAM with Extreme, Recommended, or Mild presets.'
+          ),
           icon: Minimize,
-          tag: 'Optimizer',
+          tag: t('Optimasi', 'Optimizer'),
         },
         {
           id: 'page-number',
-          title: 'Page Numbering',
-          description: 'Insert header & footer page indices with custom templates, offsets, and cover skip options.',
+          title: t('Nomor Halaman PDF', 'Page Numbering'),
+          description: t(
+            'Tambahkan nomor halaman pada header & footer dengan template kustom, margin, dan opsi lewati sampul.',
+            'Insert header & footer page indices with custom templates, offsets, and cover skip options.'
+          ),
           icon: Hash,
-          tag: 'Essential',
+          tag: t('Esensial', 'Essential'),
         },
         {
           id: 'grayscale',
-          title: 'Grayscale & B&W',
-          description: 'Convert color PDFs to crisp monochrome documents to save printer ink and clean up scans.',
+          title: t('PDF Hitam Putih', 'Grayscale & B&W'),
+          description: t(
+            'Ubah PDF berwarna menjadi monokrom tajam untuk hemat tinta cetak dan merapikan hasil scan.',
+            'Convert color PDFs to crisp monochrome documents to save printer ink and clean up scans.'
+          ),
           icon: Printer,
-          tag: 'Print-Ready',
+          tag: t('Siap Cetak', 'Print-Ready'),
         },
         {
           id: 'watermark',
-          title: 'PDF Watermark',
-          description: 'Apply semi-transparent diagonal text stamps with angle, opacity, and size controls.',
+          title: t('Watermark PDF', 'PDF Watermark'),
+          description: t(
+            'Tambahkan stempel teks diagonal transparan dengan pengaturan sudut, opasitas, dan ukuran.',
+            'Apply semi-transparent diagonal text stamps with angle, opacity, and size controls.'
+          ),
           icon: Shield,
-          tag: 'Security',
+          tag: t('Keamanan', 'Security'),
         },
       ],
     },
     {
       id: 'image',
-      title: 'Foto & Gambar',
-      description: 'Siapkan foto, hasil scan, dan gambar untuk kebutuhan dokumen.',
+      title: t('Foto & Gambar', 'Photos & Images'),
+      description: t('Siapkan foto, hasil scan, dan gambar untuk kebutuhan dokumen.', 'Prepare photos, scans, and images for documents.'),
       tools: [
         {
-      id: 'scanner',
-      title: 'Cam Scanner',
-      description: 'Capture documents with your camera, auto-detect corners, warp perspective, and apply scan filters.',
-      icon: Camera,
-      tag: 'Camera AI',
-    },
+          id: 'scanner',
+          title: 'Cam Scanner',
+          description: t(
+            'Foto dokumen dari kamera, deteksi sudut otomatis, luruskan perspektif, dan terapkan filter scan.',
+            'Capture documents with your camera, auto-detect corners, warp perspective, and apply scan filters.'
+          ),
+          icon: Camera,
+          tag: 'Camera AI',
+        },
+        {
+          id: 'image-to-text',
+          title: t('Gambar ke Teks (OCR)', 'Image to Text (OCR)'),
+          description: t(
+            'Ekstrak teks dari gambar atau screenshot langsung di browser, tanpa upload server dan siap copy.',
+            'Extract text from images or screenshots locally in your browser, ready to copy.'
+          ),
+          icon: ScanText,
+          tag: 'OCR',
+        },
         {
           id: 'pas-foto',
-          title: 'Pas Foto Studio',
-          description: 'Format photos for official ID standards (2×3, 3×4, 4×6, Paspor) with Red/Blue backgrounds.',
+          title: t('Studio Pas Foto', 'Pas Foto Studio'),
+          description: t(
+            'Format foto sesuai standar resmi (2×3, 3×4, 4×6, Paspor) dengan ganti latar Merah/Biru.',
+            'Format photos for official ID standards (2×3, 3×4, 4×6, Passport) with Red/Blue backgrounds.'
+          ),
           icon: Camera,
-          tag: 'Official',
+          tag: t('Resmi', 'Official'),
         },
         {
           id: 'png-to-jpg',
-          title: 'PNG to JPG Converter',
-          description: 'Convert PNG images to high-quality JPEG with clean solid background handling for transparency.',
+          title: t('Konversi PNG ke JPG', 'PNG to JPG Converter'),
+          description: t(
+            'Ubah gambar PNG ke JPEG berkualitas tinggi dengan pilihan warna latar solid untuk transparansi.',
+            'Convert PNG images to high-quality JPEG with clean solid background handling for transparency.'
+          ),
           icon: ImageIcon,
-          tag: 'Conversion',
+          tag: t('Konversi', 'Conversion'),
         },
         {
           id: 'compress-image',
-          title: 'Image Compressor',
-          description: 'Reduce image file weights directly in browser memory with quality and dimension constraints.',
+          title: t('Kompres Gambar', 'Image Compressor'),
+          description: t(
+            'Perkecil ukuran file gambar langsung di memori browser dengan kontrol kualitas dan dimensi.',
+            'Reduce image file weights directly in browser memory with quality and dimension constraints.'
+          ),
           icon: Minimize2,
-          tag: 'Optimization',
+          tag: t('Optimasi', 'Optimization'),
         },
       ],
     },
     {
       id: 'convert',
-      title: 'Konversi & Office',
-      description: 'Ubah dan optimalkan dokumen Office (Word, PowerPoint, Excel) serta PDF secara lokal.',
+      title: t('Konversi & Office', 'Convert & Office'),
+      description: t(
+        'Ubah dan optimalkan dokumen Office (Word, PowerPoint, Excel) serta PDF secara lokal.',
+        'Convert and optimize Office documents (Word, PowerPoint, Excel) and PDFs locally.'
+      ),
       tools: [
         {
           id: 'extract-images',
-          title: 'Extract Images',
-          description: 'Ekstrak seluruh foto dan gambar dari dokumen PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) ke format ZIP.',
+          title: t('Ekstrak Gambar', 'Extract Images'),
+          description: t(
+            'Ekstrak seluruh foto dan gambar dari dokumen PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) ke format ZIP.',
+            'Extract all original photos and images from PDF, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) into ZIP.'
+          ),
           icon: FileImage,
           tag: 'PDF & Office',
         },
         {
           id: 'compress-office',
-          title: 'Compress Office',
-          description: 'Kecilkan ukuran file Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) dengan kompresi gambar & DEFLATE di RAM.',
+          title: t('Kompres Office', 'Compress Office'),
+          description: t(
+            'Kecilkan ukuran file Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) dengan kompresi gambar & DEFLATE di RAM.',
+            'Shrink Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) files with image compression & DEFLATE in RAM.'
+          ),
           icon: FileArchive,
           tag: 'DOCX/PPTX/XLSX',
         },
         {
           id: 'pdf-to-word',
-          title: 'PDF to Word (.docx)',
-          description: 'Convert PDF documents into editable Microsoft Word (.docx) files with paragraphs, headings, and tables preserved.',
+          title: t('PDF ke Word (.docx)', 'PDF to Word (.docx)'),
+          description: t(
+            'Konversi dokumen PDF menjadi file Microsoft Word (.docx) yang bisa diedit dengan paragraf dan tabel terjaga.',
+            'Convert PDF documents into editable Microsoft Word (.docx) files with paragraphs, headings, and tables preserved.'
+          ),
           icon: FileEdit,
-          tag: 'Converter',
+          tag: t('Konverter', 'Converter'),
         },
         {
           id: 'pdf-to-image',
-          title: 'PDF to Images',
-          description: 'Export PDF pages into high-resolution PNG, JPG, or WebP raster images.',
+          title: t('PDF ke Gambar', 'PDF to Images'),
+          description: t(
+            'Ekspor halaman PDF menjadi gambar raster PNG, JPG, atau WebP beresolusi tinggi.',
+            'Export PDF pages into high-resolution PNG, JPG, or WebP raster images.'
+          ),
           icon: ImageIcon,
           tag: 'Rasterizer',
         },
         {
           id: 'image-to-pdf',
-          title: 'Images to PDF',
-          description: 'Compile multiple image files into a structured PDF document with custom margins.',
+          title: t('Gambar ke PDF', 'Images to PDF'),
+          description: t(
+            'Gabungkan banyak file gambar menjadi dokumen PDF rapi dengan margin dan filter scan kustom.',
+            'Compile multiple image files into a structured PDF document with custom margins.'
+          ),
           icon: Download,
-          tag: 'Compilation',
+          tag: t('Kompilasi', 'Compilation'),
         },
         {
           id: 'translate',
-          title: 'Translate Document',
-          description: 'Translate DOCX documents while keeping page setup, tables, images, and document structure.',
+          title: t('Terjemahkan Dokumen', 'Translate Document'),
+          description: t(
+            'Terjemahkan dokumen DOCX sambil mempertahankan tata letak halaman, tabel, gambar, dan struktur.',
+            'Translate DOCX documents while keeping page setup, tables, images, and document structure.'
+          ),
           icon: Languages,
           tag: 'DOCX',
         },
         {
           id: 'scribd',
-          title: 'Scribd to PDF',
-          description: 'Download any public Scribd document as a searchable vector PDF. Short docs render in one pass; long docs are batched and merged locally.',
+          title: t('Scribd ke PDF', 'Scribd to PDF'),
+          description: t(
+            'Unduh dokumen Scribd publik sebagai PDF vektor yang bisa dicari. Dokumen panjang diproses bertahap secara lokal.',
+            'Download any public Scribd document as a searchable vector PDF. Short docs render in one pass; long docs are batched and merged locally.'
+          ),
           icon: BookOpen,
-          tag: 'Adaptive',
+          tag: t('Adaptif', 'Adaptive'),
         },
       ],
     },
     {
       id: 'web',
-      title: 'Web Assets',
-      description: 'Buat aset ikon siap pakai untuk website dan PWA.',
+      title: t('Aset Web', 'Web Assets'),
+      description: t('Buat aset ikon siap pakai untuk website dan PWA.', 'Create ready-to-use icon assets for websites and PWAs.'),
       tools: [
         {
           id: 'favicon',
-          title: 'Favicon & Web Pack',
-          description: 'Generate multi-size .ico files and complete PWA web icon sets with ready-to-use HTML tags.',
+          title: t('Paket Favicon & Web', 'Favicon & Web Pack'),
+          description: t(
+            'Buat file .ico multi-ukuran dan paket ikon PWA lengkap beserta tag HTML siap pakai.',
+            'Generate multi-size .ico files and complete PWA web icon sets with ready-to-use HTML tags.'
+          ),
           icon: Sparkles,
           tag: 'Web Suite',
         },
         {
           id: 'qr-code',
-          title: 'QR Code Studio',
-          description: 'Generate QR codes and decode them from images or your device camera, entirely locally.',
+          title: t('Studio QR Code', 'QR Code Studio'),
+          description: t(
+            'Buat QR code dan pindai langsung dari gambar atau kamera perangkat Anda sepenuhnya secara lokal.',
+            'Generate QR codes and decode them from images or your device camera, entirely locally.'
+          ),
           icon: QrCode,
-          tag: 'Generate & Scan',
+          tag: t('Buat & Pindai', 'Generate & Scan'),
         },
       ],
     },
@@ -212,9 +292,9 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
       {/* Editorial Headline */}
       <section className="pt-4 pb-2 space-y-3 max-w-3xl">
         <div className="flex flex-wrap items-center gap-2 text-zinc-400 text-xs font-mono">
-          <span>WORKSPACE</span>
+          <span>{t('RUANG KERJA', 'WORKSPACE')}</span>
           <span>/</span>
-          <span>DOCUMENT & IMAGE TOOLS</span>
+          <span>{t('ALAT DOKUMEN & GAMBAR', 'DOCUMENT & IMAGE TOOLS')}</span>
           <span>/</span>
           <a
             href="https://taufiqu.vercel.app/"
@@ -222,16 +302,19 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
             rel="noreferrer"
             className="text-zinc-300 hover:text-emerald-400 transition"
           >
-            BY TAUFIQU
+            {t('OLEH TAUFIQU', 'BY TAUFIQU')}
           </a>
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white leading-tight">
-          Engineered tools for documents and images.
+          {t('Alat praktis untuk dokumen dan gambar.', 'Engineered tools for documents and images.')}
         </h1>
 
         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-2xl">
-          Fast, local, and private by design. Operations execute entirely in your browser's RAM without cloud uploads.
+          {t(
+            'Cepat, lokal, dan privat sejak awal. Semua proses berjalan sepenuhnya di RAM browser Anda tanpa unggah ke server.',
+            "Fast, local, and private by design. Operations execute entirely in your browser's RAM without cloud uploads."
+          )}
         </p>
       </section>
 
@@ -239,7 +322,7 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
       <section className="space-y-8">
         <div className="flex items-center justify-between border-b border-border pb-2">
           <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-400 font-mono">
-            Available Modules ({toolCount})
+            {t(`Modul Tersedia (${toolCount})`, `Available Modules (${toolCount})`)}
           </h2>
         </div>
 
@@ -279,7 +362,7 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
                     </div>
 
                     <div className="pt-3 mt-4 border-t border-border/60 flex items-center justify-between text-xs font-medium text-zinc-400 group-hover:text-white transition">
-                      <span>Open module</span>
+                      <span>{t('Buka modul', 'Open module')}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </button>

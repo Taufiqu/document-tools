@@ -23,8 +23,10 @@ import {
   RefreshCw,
   Layers,
 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function ExtractImagesView() {
+  const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [images, setImages] = useState<ExtractedImage[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -45,7 +47,7 @@ export function ExtractImagesView() {
     const uploaded = files[0];
     setFile(uploaded);
     setIsExtracting(true);
-    setProgressMsg('Menganalisis konten dokumen...');
+    setProgressMsg(t('Menganalisis konten dokumen...', 'Analyzing document contents...'));
 
     try {
       const ext = (uploaded.name.split('.').pop() || '').toLowerCase();
@@ -60,7 +62,7 @@ export function ExtractImagesView() {
           setProgressMsg(msg);
         });
       } else {
-        alert('Format file tidak didukung. Harap masukkan .pdf, .docx, .pptx, atau .xlsx');
+        alert(t('Format file tidak didukung. Harap masukkan .pdf, .docx, .pptx, atau .xlsx', 'Unsupported file format. Please upload .pdf, .docx, .pptx, or .xlsx'));
         setFile(null);
         setIsExtracting(false);
         return;
@@ -71,7 +73,7 @@ export function ExtractImagesView() {
       setSelectedIds(new Set(extracted.map((img) => img.id)));
     } catch (err: any) {
       console.error('Extraction error:', err);
-      alert('Gagal mengekstrak gambar: ' + (err?.message || 'Unknown error'));
+      alert(t('Gagal mengekstrak gambar: ', 'Failed to extract images: ') + (err?.message || 'Unknown error'));
       setFile(null);
     } finally {
       setIsExtracting(false);
@@ -118,7 +120,7 @@ export function ExtractImagesView() {
       setShowResultModal(true);
     } catch (err: any) {
       console.error('ZIP creation failed:', err);
-      alert('Gagal membuat arsip ZIP: ' + (err?.message || 'Unknown error'));
+      alert(t('Gagal membuat arsip ZIP: ', 'Failed to create ZIP archive: ') + (err?.message || 'Unknown error'));
     } finally {
       setIsZipping(false);
     }
@@ -148,13 +150,16 @@ export function ExtractImagesView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-bold tracking-tight text-white">Ekstraktor Gambar Dokumen</h1>
+            <h1 className="text-xl font-bold tracking-tight text-white">{t('Ekstraktor Gambar Dokumen', 'Document Image Extractor')}</h1>
             <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
               PDF &amp; Office
             </span>
           </div>
           <p className="text-xs text-zinc-400">
-            Ekstrak semua foto, bagan, dan aset gambar dari dokumen PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) dengan resolusi asli.
+            {t(
+              'Ekstrak semua foto, bagan, dan aset gambar dari dokumen PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) dengan resolusi asli.',
+              'Extract all photos, charts, and embedded images from PDF, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) at original resolution.'
+            )}
           </p>
         </div>
         <PrivacyBadge />
@@ -165,8 +170,8 @@ export function ExtractImagesView() {
           <Dropzone
             onFilesSelected={handleFilesSelected}
             accept=".pdf,.docx,.pptx,.xlsx"
-            title="Upload dokumen untuk mengekstrak seluruh gambar"
-            subtitle="Mendukung PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx)"
+            title={t('Unggah dokumen untuk mengekstrak seluruh gambar', 'Upload a document to extract all images')}
+            subtitle={t('Mendukung PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx)', 'Supports PDF, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx)')}
             maxFiles={1}
           />
         </div>
@@ -174,8 +179,8 @@ export function ExtractImagesView() {
         <div className="bg-surface-200 border border-border rounded-xl p-12 flex flex-col items-center justify-center gap-4 text-center max-w-md mx-auto shadow-elevated">
           <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
           <div>
-            <h3 className="text-sm font-semibold text-white mb-1">Sedang Mengekstrak Gambar...</h3>
-            <p className="text-xs font-mono text-zinc-400">{progressMsg || 'Memindai objek gambar di memori RAM...'}</p>
+            <h3 className="text-sm font-semibold text-white mb-1">{t('Sedang Mengekstrak Gambar...', 'Extracting Images...')}</h3>
+            <p className="text-xs font-mono text-zinc-400">{progressMsg || t('Memindai objek gambar di memori RAM...', 'Scanning image objects in RAM...')}</p>
           </div>
         </div>
       ) : (
@@ -191,7 +196,7 @@ export function ExtractImagesView() {
                   {file?.name}
                 </p>
                 <p className="text-[11px] text-zinc-400">
-                  Ditemukan <span className="font-bold text-amber-400">{images.length} gambar</span> ({formatBytes(totalBytes)})
+                  {t('Ditemukan', 'Found')} <span className="font-bold text-amber-400">{images.length} {t('gambar', 'images')}</span> ({formatBytes(totalBytes)})
                 </p>
               </div>
             </div>
@@ -208,7 +213,7 @@ export function ExtractImagesView() {
                   ) : (
                     <Square className="w-3.5 h-3.5" />
                   )}
-                  <span>{selectedIds.size === images.length ? 'Batal Pilih' : 'Pilih Semua'}</span>
+                  <span>{selectedIds.size === images.length ? t('Batal Pilih', 'Deselect All') : t('Pilih Semua', 'Select All')}</span>
                 </button>
 
                 <button
@@ -218,7 +223,7 @@ export function ExtractImagesView() {
                   className="px-3 py-1.5 rounded-lg border border-border bg-surface-100 text-zinc-300 hover:text-white hover:bg-surface-300 transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Unduh Terpilih ({selectedIds.size})</span>
+                  <span>{t('Unduh Terpilih', 'Download Selected')} ({selectedIds.size})</span>
                 </button>
 
                 <button
@@ -232,14 +237,14 @@ export function ExtractImagesView() {
                   ) : (
                     <FileArchive className="w-3.5 h-3.5" />
                   )}
-                  <span>Unduh Semua (ZIP)</span>
+                  <span>{t('Unduh Semua (ZIP)', 'Download All (ZIP)')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleReset}
                   className="p-1.5 rounded-lg border border-border bg-surface-100 text-zinc-400 hover:text-white hover:bg-surface-300 transition cursor-pointer"
-                  title="Ganti Dokumen"
+                  title={t('Ganti Dokumen', 'Change Document')}
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -253,16 +258,16 @@ export function ExtractImagesView() {
               <div className="w-12 h-12 rounded-full bg-surface-100 border border-border flex items-center justify-center text-zinc-500 mx-auto mb-3">
                 <FileImage className="w-6 h-6" />
               </div>
-              <h3 className="text-sm font-semibold text-white mb-1">Tidak Ditemukan Gambar</h3>
+              <h3 className="text-sm font-semibold text-white mb-1">{t('Tidak Ditemukan Gambar', 'No Images Found')}</h3>
               <p className="text-xs text-zinc-400 mb-4">
-                Dokumen ini tidak mengandung gambar atau foto yang tertanam di dalamnya.
+                {t('Dokumen ini tidak mengandung gambar atau foto yang tertanam di dalamnya.', 'This document does not contain any embedded images or photos.')}
               </p>
               <button
                 type="button"
                 onClick={handleReset}
                 className="px-4 py-2 rounded-lg bg-surface-100 border border-border text-xs text-white hover:bg-surface-300 transition cursor-pointer"
               >
-                Pilih Dokumen Lain
+                {t('Pilih Dokumen Lain', 'Choose Another Document')}
               </button>
             </div>
           ) : (
@@ -397,7 +402,7 @@ export function ExtractImagesView() {
                 className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-black font-semibold text-xs flex items-center gap-1.5 transition"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Unduh Gambar</span>
+                <span>{t('Unduh Gambar', 'Download Image')}</span>
               </button>
             </div>
           </div>
@@ -410,15 +415,15 @@ export function ExtractImagesView() {
         onClose={() => setShowResultModal(false)}
         onDownload={handleDirectZipDownload}
         onReset={handleReset}
-        title="Arsip ZIP Gambar Siap Diunduh"
+        title={t('Arsip ZIP Gambar Siap Diunduh', 'Image ZIP Archive Ready')}
         filename={file ? `${file.name.replace(/\.[^/.]+$/, '')}_images.zip` : 'images.zip'}
         fileSize={resultZipSize}
         stats={[
-          { label: 'Jumlah Gambar Diekstrak', value: `${images.length} gambar` },
-          { label: 'Format Arsip', value: 'ZIP (Deflate)' },
-          { label: 'Pemrosesan', value: '100% Client-Side RAM' },
+          { label: t('Jumlah Gambar Diekstrak', 'Images Extracted'), value: `${images.length} ${t('gambar', 'images')}` },
+          { label: t('Format Arsip', 'Archive Format'), value: 'ZIP (Deflate)' },
+          { label: t('Pemrosesan', 'Processing'), value: t('100% RAM Sisi Klien', '100% Client-Side RAM') },
         ]}
-        downloadLabel="Unduh File ZIP"
+        downloadLabel={t('Unduh File ZIP', 'Download ZIP File')}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { Loader2 } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
+import { useI18n } from './lib/i18n';
 
 // Lazy load view components for optimal bundle splitting and performance
 const OverviewView = lazy(() => import('./views/OverviewView').then((m) => ({ default: m.OverviewView })));
@@ -26,12 +27,14 @@ const CompressOfficeView = lazy(() => import('./views/CompressOfficeView').then(
 const PdfSignerView = lazy(() => import('./views/PdfSignerView').then((m) => ({ default: m.PdfSignerView })));
 const PdfRedactView = lazy(() => import('./views/PdfRedactView').then((m) => ({ default: m.PdfRedactView })));
 const ExtractImagesView = lazy(() => import('./views/ExtractImagesView').then((m) => ({ default: m.ExtractImagesView })));
+const ImageToTextView = lazy(() => import('./views/ImageToTextView').then((m) => ({ default: m.ImageToTextView })));
 
 function ViewFallback() {
+  const { dict } = useI18n();
   return (
     <div className="flex flex-col items-center justify-center min-h-[300px] gap-2.5 text-zinc-500">
       <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-      <p className="text-xs font-mono">Loading module...</p>
+      <p className="text-xs font-mono">{dict.common.loadingModule}</p>
     </div>
   );
 }
@@ -50,19 +53,19 @@ const TOOL_METADATA: Record<string, { title: string; desc: string }> = {
     desc: 'Reorder, rotate, duplicate, insert pages, extract selections, or fragment PDFs into multiple direct PDF files locally in browser RAM.',
   },
   'pdf-signer': {
-    title: 'PDF Signer & E-Materai Studio — Tanda Tangan & Stempel Online | DocuCraft',
-    desc: 'Bubuhi tanda tangan digital, pasang E-Materai, dan stempel instansi secara presisi langsung di browser memory tanpa server upload.',
+    title: 'PDF Signer & E-Materai Studio — Digital Signature & Stamp | DocuCraft',
+    desc: 'Place digital signatures, E-Materai, and official stamps precisely in browser memory without server uploads.',
   },
   'pdf-redact': {
-    title: 'PDF Redact & Privacy Blackout — Sensor Data Sensitif Online | DocuCraft',
-    desc: 'Sensor NIK KTP, nomor rekening, alamat, dan data rahasia pada dokumen PDF secara permanen (anti-leak) langsung di browser RAM.',
+    title: 'PDF Redact & Privacy Blackout — Permanently Redact Sensitive Data | DocuCraft',
+    desc: 'Permanently redact ID numbers, bank accounts, addresses, and confidential PDF content directly in browser RAM.',
   },
   'extract-images': {
-    title: 'Extract Images from PDF & Office — Ekstrak Gambar Dokumen Online | DocuCraft',
-    desc: 'Ekstrak semua foto, bagan, dan gambar dari file PDF, Word, PowerPoint, dan Excel beresolusi asli ke arsip ZIP secara instan.',
+    title: 'Extract Images from PDF & Office — Instant ZIP Archive | DocuCraft',
+    desc: 'Extract all original photos, charts, and embedded images from PDF, Word, PowerPoint, and Excel into a ZIP archive.',
   },
   merge: {
-    title: 'Merge PDF Online Gratis — Standardize A4/F4 Folio | DocuCraft',
+    title: 'Merge PDF Online — Standardize A4/F4 Folio | DocuCraft',
     desc: 'Combine multiple PDF files into one standardized document (A4, F4, Letter) processed 100% locally in browser memory.',
   },
   'compress-pdf': {
@@ -118,16 +121,21 @@ const TOOL_METADATA: Record<string, { title: string; desc: string }> = {
     desc: 'Download any public Scribd document as a searchable vector PDF. Adaptive engine: single-pass for short docs, chunked batches for long documents.',
   },
   'pdf-to-word': {
-    title: 'Konversi PDF ke Word (.docx) Gratis & Privat | DocuCraft',
-    desc: 'Ubah PDF menjadi file Microsoft Word (.docx) dengan layout rapi, tabel, dan format teks dipertahankan secara 100% lokal di browser.',
+    title: 'Convert PDF to Word (.docx) Free & Private | DocuCraft',
+    desc: 'Convert PDF files into editable Microsoft Word (.docx) documents with clean layout, tables, and formatting 100% locally in your browser.',
   },
   'compress-office': {
     title: 'Compress Word, PowerPoint & Excel (.docx, .pptx, .xlsx) | DocuCraft',
-    desc: 'Perkecil ukuran file Word, PowerPoint, dan Excel langsung di browser RAM secara privat tanpa kirim ke server.',
+    desc: 'Reduce Word, PowerPoint, and Excel file sizes directly in browser RAM privately without uploading to any server.',
+  },
+  'image-to-text': {
+    title: 'Image to Text (OCR Scanner) — Extract Text from Images | DocuCraft',
+    desc: 'Extract text from images or screenshots directly in your browser without server uploads, ready to copy and paste.',
   },
 };
 
 export function App() {
+  const { lang, t } = useI18n();
   // Sync route with URL hash for bookmarking and back/forward navigation
   const [currentTool, setCurrentTool] = useState<string>(() => {
     if (typeof window !== 'undefined' && window.location.hash) {
@@ -164,7 +172,7 @@ export function App() {
     if (ogTitle) {
       ogTitle.setAttribute('content', meta.title);
     }
-  }, [currentTool]);
+  }, [currentTool, lang]);
 
   const handleSelectTool = (toolId: string) => {
     setCurrentTool(toolId);
@@ -204,6 +212,7 @@ export function App() {
             {currentTool === 'pdf-signer' && <PdfSignerView />}
             {currentTool === 'pdf-redact' && <PdfRedactView />}
             {currentTool === 'extract-images' && <ExtractImagesView />}
+            {currentTool === 'image-to-text' && <ImageToTextView />}
           </Suspense>
         </main>
 
@@ -214,7 +223,7 @@ export function App() {
               <span className="font-mono text-white text-[11px] font-medium">DocuCraft Studio</span>
               <span className="hidden sm:inline text-zinc-600">•</span>
               <p className="text-[11px] text-zinc-400">
-                Designed &amp; Engineered by{' '}
+                {t('Dirancang & Dibangun oleh', 'Designed & Engineered by')}{' '}
                 <a
                   href="https://taufiqu.vercel.app/"
                   target="_blank"

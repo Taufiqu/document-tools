@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Download, RefreshCw, X } from 'lucide-react';
 import { formatBytes } from '@/lib/utils';
+import { useI18n } from '@/lib/i18n';
 
 interface ResultModalProps {
   isOpen: boolean;
@@ -20,14 +21,17 @@ export function ResultModal({
   onClose,
   onDownload,
   onReset,
-  title = 'Processing complete',
+  title,
   filename,
   fileSize,
   stats = [],
-  downloadLabel = 'Download file',
+  downloadLabel,
   children,
 }: ResultModalProps) {
+  const { dict } = useI18n();
   if (!isOpen) return null;
+  const resolvedTitle = title ?? dict.resultModal.defaultTitle;
+  const resolvedDownloadLabel = downloadLabel ?? dict.resultModal.defaultDownload;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
@@ -46,7 +50,7 @@ export function ResultModal({
             <Check className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white">{title}</h3>
+            <h3 className="text-sm font-semibold text-white">{resolvedTitle}</h3>
             {filename && (
               <p className="text-xs text-zinc-400 font-mono truncate max-w-[260px]">{filename}</p>
             )}
@@ -58,7 +62,7 @@ export function ResultModal({
           <div className="p-3.5 rounded-lg bg-surface-100 border border-border/80 mb-5 space-y-1.5 text-xs">
             {fileSize !== undefined && (
               <div className="flex justify-between items-center text-zinc-400">
-                <span>Output size:</span>
+                <span>{dict.resultModal.outputSize}</span>
                 <span className="font-mono text-zinc-200">{formatBytes(fileSize)}</span>
               </div>
             )}
@@ -80,7 +84,7 @@ export function ResultModal({
             className="w-full py-2.5 btn-primary text-xs flex items-center justify-center gap-2 cursor-pointer shadow-subtle"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{downloadLabel}</span>
+            <span>{resolvedDownloadLabel}</span>
           </button>
 
           <button
@@ -91,7 +95,7 @@ export function ResultModal({
             className="w-full py-2 btn-secondary text-xs flex items-center justify-center gap-2 cursor-pointer"
           >
             <RefreshCw className="w-3 h-3 text-zinc-400" />
-            <span>Process another</span>
+            <span>{dict.resultModal.processAnother}</span>
           </button>
         </div>
       </div>

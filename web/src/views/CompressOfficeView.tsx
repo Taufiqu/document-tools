@@ -24,8 +24,10 @@ import {
   CheckSquare,
   Square,
 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function CompressOfficeView() {
+  const { t } = useI18n();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [inspection, setInspection] = useState<OfficeInspection | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -51,11 +53,19 @@ export function CompressOfficeView() {
 
       if (insp.isLegacy) {
         setErrorMsg(
-          'Format berkas .doc / .ppt / .xls (format lawas biner) belum mendukung kompresi OpenXML. Harap simpan ulang berkas ke format modern (.docx / .pptx / .xlsx) di Microsoft Office atau LibreOffice terlebih dahulu.'
+          t(
+            'Format berkas .doc / .ppt / .xls (format lawas biner) belum mendukung kompresi OpenXML. Harap simpan ulang berkas ke format modern (.docx / .pptx / .xlsx) di Microsoft Office atau LibreOffice terlebih dahulu.',
+            'Legacy binary .doc / .ppt / .xls files do not support OpenXML compression. Please re-save the file as .docx / .pptx / .xlsx in Microsoft Office or LibreOffice first.'
+          )
         );
       }
     } catch {
-      setErrorMsg('Gagal menganalisis struktur dokumen. Berkas mungkin rusak atau terproteksi kata sandi.');
+      setErrorMsg(
+        t(
+          'Gagal menganalisis struktur dokumen. Berkas mungkin rusak atau terproteksi kata sandi.',
+          'Failed to analyze document structure. The file may be corrupted or password-protected.'
+        )
+      );
     }
   };
 
@@ -63,7 +73,7 @@ export function CompressOfficeView() {
     if (!selectedFile) return;
     setIsCompressing(true);
     setProgress({
-      message: 'Mempersiapkan dokumen...',
+      message: t('Mempersiapkan dokumen...', 'Preparing document...'),
       current: 0,
       total: 100,
       percentage: 5,
@@ -84,7 +94,7 @@ export function CompressOfficeView() {
       setResultFilename(filename);
       setShowResultModal(true);
     } catch (err: any) {
-      alert(`Gagal mengompresi dokumen: ${err?.message || err}`);
+      alert(`${t('Gagal mengompresi dokumen', 'Failed to compress document')}: ${err?.message || err}`);
     } finally {
       setIsCompressing(false);
       setProgress(null);
@@ -117,13 +127,16 @@ export function CompressOfficeView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <FileArchive className="w-3.5 h-3.5" />
-          <span>MODULE / OFFICE COMPRESSOR</span>
+          <span>{t('MODUL / KOMPRESOR OFFICE', 'MODULE / OFFICE COMPRESSOR')}</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-semibold text-white">
-          Compress Word, PowerPoint & Excel
+          {t('Kompres Word, PowerPoint & Excel', 'Compress Word, PowerPoint & Excel')}
         </h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Kecilkan ukuran dokumen Word (.docx), presentasi PowerPoint (.pptx), dan spreadsheet Excel (.xlsx) langsung di browser RAM tanpa kirim berkas ke server.
+          {t(
+            'Kecilkan ukuran dokumen Word (.docx), presentasi PowerPoint (.pptx), dan spreadsheet Excel (.xlsx) langsung di browser RAM tanpa kirim berkas ke server.',
+            'Shrink Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) files directly in browser RAM without uploading files to any server.'
+          )}
         </p>
       </div>
 
@@ -132,8 +145,14 @@ export function CompressOfficeView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept=".docx,.pptx,.xlsx,.docm,.pptm,.xlsm,.dotx,.potx,.xltx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          title="Pilih atau drop file Word (.docx), PowerPoint (.pptx), atau Excel (.xlsx)"
-          subtitle="Proses kompresi gambar, font, & arsip DEFLATE berjalan 100% lokal di browser Anda"
+          title={t(
+            'Pilih atau seret file Word (.docx), PowerPoint (.pptx), atau Excel (.xlsx)',
+            'Select or drop Word (.docx), PowerPoint (.pptx), or Excel (.xlsx) files'
+          )}
+          subtitle={t(
+            'Proses kompresi gambar, font, & arsip DEFLATE berjalan 100% lokal di browser Anda',
+            'Image compression, font cleanup, and DEFLATE archiving run 100% locally in your browser'
+          )}
         />
       ) : (
         <div className="space-y-4">
@@ -150,20 +169,20 @@ export function CompressOfficeView() {
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-400 mt-0.5">
                   <span className="text-zinc-200">{inspection?.docLabel}</span>
                   <span>•</span>
-                  <span>Ukuran: <strong className="text-zinc-200">{formatBytes(selectedFile.size)}</strong></span>
+                  <span>{t('Ukuran:', 'Size:')} <strong className="text-zinc-200">{formatBytes(selectedFile.size)}</strong></span>
                   {inspection && (
                     <>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 text-zinc-300">
                         <ImageIcon className="w-3 h-3 text-zinc-400" />
-                        {inspection.imageCount} gambar
+                        {inspection.imageCount} {t('gambar', 'images')}
                       </span>
                       {inspection.fontCount > 0 && (
                         <>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
                             <Type className="w-3 h-3 text-amber-400" />
-                            {inspection.fontCount} font tersemat ({formatBytes(inspection.fontTotalBytes)})
+                            {inspection.fontCount} {t('font tersemat', 'embedded fonts')} ({formatBytes(inspection.fontTotalBytes)})
                           </span>
                         </>
                       )}
@@ -177,7 +196,7 @@ export function CompressOfficeView() {
               onClick={handleReset}
               className="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-md btn-secondary cursor-pointer shrink-0"
             >
-              Ganti File
+              {t('Ganti File', 'Change File')}
             </button>
           </div>
 
@@ -188,10 +207,16 @@ export function CompressOfficeView() {
                 <Type className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-amber-200">
-                    Ditemukan {inspection.fontCount} font tersemat (~{formatBytes(inspection.fontTotalBytes)})
+                    {t(
+                      `Ditemukan ${inspection.fontCount} font tersemat (~${formatBytes(inspection.fontTotalBytes)})`,
+                      `Found ${inspection.fontCount} embedded fonts (~${formatBytes(inspection.fontTotalBytes)})`
+                    )}
                   </p>
                   <p className="text-amber-200/80 leading-relaxed text-[11px]">
-                    Sebagian besar ukuran dokumen ini disebabkan oleh font duplikat (.odttf). Menghapus font tersemat akan menghemat ukuran hingga 90%+ dan dokumen akan otomatis menggunakan font sistem standar (seperti Times New Roman / Arial) tanpa merusak tampilan.
+                    {t(
+                      'Sebagian besar ukuran dokumen ini disebabkan oleh font duplikat (.odttf). Menghapus font tersemat akan menghemat ukuran hingga 90%+ dan dokumen akan otomatis menggunakan font sistem standar (seperti Times New Roman / Arial) tanpa merusak tampilan.',
+                      'Most of this file size comes from duplicated embedded fonts (.odttf). Removing them can save up to 90%+ space while falling back cleanly to standard system fonts (Times New Roman / Arial).'
+                    )}
                   </p>
                 </div>
               </div>
@@ -206,7 +231,7 @@ export function CompressOfficeView() {
                 ) : (
                   <Square className="w-4 h-4 text-zinc-400" />
                 )}
-                <span>Hapus Font Duplikat</span>
+                <span>{t('Hapus Font Duplikat', 'Remove Embedded Fonts')}</span>
               </button>
             </div>
           )}
@@ -216,9 +241,12 @@ export function CompressOfficeView() {
             <div className="p-3.5 rounded-xl bg-surface-200 border border-border/80 flex items-start gap-2.5 text-zinc-300 text-xs">
               <Info className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-zinc-200 mb-0.5">Dokumen Berbasis Teks/Data</p>
+                <p className="font-semibold text-zinc-200 mb-0.5">{t('Dokumen Berbasis Teks/Data', 'Text/Data-Based Document')}</p>
                 <p className="text-zinc-400 leading-relaxed">
-                  Tidak ditemukan gambar raster atau font tersemat dalam berkas ini. Format OpenXML (.docx/.xlsx/.pptx) sudah otomatis memadatkan teks dan tabel menggunakan kompresi DEFLATE. Optimasi struktur arsip tetap akan dijalankan.
+                  {t(
+                    'Tidak ditemukan gambar raster atau font tersemat dalam berkas ini. Format OpenXML (.docx/.xlsx/.pptx) sudah otomatis memadatkan teks dan tabel menggunakan kompresi DEFLATE. Optimasi struktur arsip tetap akan dijalankan.',
+                    'No raster images or embedded fonts were found in this file. OpenXML formats (.docx/.xlsx/.pptx) already compress text and tables using DEFLATE. Archive structure optimization will still run.'
+                  )}
                 </p>
               </div>
             </div>
@@ -229,7 +257,7 @@ export function CompressOfficeView() {
             <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/60 flex items-start gap-2.5 text-amber-200 text-xs">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-amber-300 mb-0.5">Format Dokumen Lama Terdeteksi</p>
+                <p className="font-semibold text-amber-300 mb-0.5">{t('Format Dokumen Lama Terdeteksi', 'Legacy Document Format Detected')}</p>
                 <p className="text-amber-200/90 leading-relaxed">{errorMsg}</p>
               </div>
             </div>
@@ -240,28 +268,37 @@ export function CompressOfficeView() {
             <div className="p-4 rounded-xl bg-surface-200 border border-border space-y-4">
               <div className="flex items-center gap-2">
                 <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-                <h3 className="text-xs font-semibold text-white">Level Kompresi</h3>
+                <h3 className="text-xs font-semibold text-white">{t('Level Kompresi', 'Compression Level')}</h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {[
                   {
                     id: 'extreme',
-                    title: 'Extreme Compression',
-                    desc: 'Resolusi gambar maks 1024px & kualitas 60%. Penghematan terbesar (~50-80%), cocok untuk batas email & portal CPNS.',
-                    tag: 'Maksimum',
+                    title: t('Kompresi Ekstrem', 'Extreme Compression'),
+                    desc: t(
+                      'Resolusi gambar maks 1024px & kualitas 60%. Penghematan terbesar (~50–80%), cocok untuk batas email & portal.',
+                      'Max 1024px image resolution & 60% quality. Biggest savings (~50–80%), ideal for strict upload limits.'
+                    ),
+                    tag: t('Maksimum', 'Maximum'),
                   },
                   {
                     id: 'recommended',
-                    title: 'Recommended',
-                    desc: 'Resolusi gambar maks 1280px HD & kualitas 72%. Keseimbangan tajam dan hemat (~35-65%).',
+                    title: t('Rekomendasi', 'Recommended'),
+                    desc: t(
+                      'Resolusi gambar maks 1280px HD & kualitas 72%. Keseimbangan tajam dan hemat (~35–65%).',
+                      'Max 1280px HD resolution & 72% quality. Balanced sharpness and savings (~35–65%).'
+                    ),
                     tag: 'Optimal',
                   },
                   {
                     id: 'mild',
-                    title: 'Mild Compression',
-                    desc: 'Resolusi gambar maks 1600px & kualitas 82%. Kualitas visual prima (~15-35%).',
-                    tag: 'High Quality',
+                    title: t('Kompresi Ringan', 'Mild Compression'),
+                    desc: t(
+                      'Resolusi gambar maks 1600px & kualitas 82%. Kualitas visual prima (~15–35%).',
+                      'Max 1600px resolution & 82% quality. High visual fidelity (~15–35% reduction).'
+                    ),
+                    tag: t('Kualitas Tinggi', 'High Quality'),
                   },
                 ].map((p) => (
                   <button
@@ -322,11 +359,11 @@ export function CompressOfficeView() {
                 {isCompressing ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>{progress?.message || 'Mengompresi di RAM...'}</span>
+                    <span>{progress?.message || t('Mengompresi di RAM...', 'Compressing in RAM...')}</span>
                   </>
                 ) : (
                   <span>
-                    Kompres Dokumen ({level.toUpperCase()})
+                    {t('Kompres Dokumen', 'Compress Document')} ({level.toUpperCase()})
                   </span>
                 )}
               </button>
@@ -344,32 +381,32 @@ export function CompressOfficeView() {
           onReset={handleReset}
           title={
             result.reductionPercentage > 0
-              ? 'Dokumen Office Berhasil Dikompresi'
-              : 'Dokumen Sudah Optimal'
+              ? t('Dokumen Office Berhasil Dikompresi', 'Office Document Successfully Compressed')
+              : t('Dokumen Sudah Optimal', 'Document Already Optimal')
           }
           filename={resultFilename}
           fileSize={result.compressedSize}
           stats={[
-            { label: 'Tipe Dokumen', value: result.docLabel },
-            { label: 'Ukuran Awal', value: formatBytes(result.originalSize) },
-            { label: 'Ukuran Baru', value: formatBytes(result.compressedSize) },
+            { label: t('Tipe Dokumen', 'Document Type'), value: result.docLabel },
+            { label: t('Ukuran Awal', 'Original Size'), value: formatBytes(result.originalSize) },
+            { label: t('Ukuran Baru', 'Compressed Size'), value: formatBytes(result.compressedSize) },
             {
-              label: 'Penghematan',
+              label: t('Penghematan', 'Reduction'),
               value:
                 result.reductionPercentage > 0
                   ? `-${result.reductionPercentage}%`
-                  : '0% (Sudah paling optimal)',
+                  : t('0% (Sudah paling optimal)', '0% (Already optimal)'),
             },
             ...(result.fontsRemoved
-              ? [{ label: 'Font Tersemat', value: `${result.fontCount} font dibersihkan` }]
+              ? [{ label: t('Font Tersemat', 'Embedded Fonts'), value: `${result.fontCount} ${t('font dibersihkan', 'fonts removed')}` }]
               : []),
             {
-              label: 'Gambar Dioptimalkan',
-              value: `${result.optimizedImageCount} dari ${result.imageCount}`,
+              label: t('Gambar Dioptimalkan', 'Images Optimized'),
+              value: `${result.optimizedImageCount} ${t('dari', 'of')} ${result.imageCount}`,
             },
             { label: 'Preset', value: level.toUpperCase() },
           ]}
-          downloadLabel="Download Dokumen Terkompresi"
+          downloadLabel={t('Unduh Dokumen Terkompresi', 'Download Compressed Document')}
         />
       )}
     </div>

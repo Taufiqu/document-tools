@@ -4,8 +4,11 @@ import { ResultModal } from '@/components/ResultModal';
 import { fileToUint8Array, downloadUint8Array, formatBytes } from '@/lib/utils';
 import { watermarkPdf, getPdfPageCount } from '@/lib/pdf-engine';
 import { Shield, Type, Sliders, Loader2 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function WatermarkView() {
+  const { dict } = useI18n();
+  const w = dict.watermark;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -31,14 +34,14 @@ export function WatermarkView() {
       const count = await getPdfPageCount(bytes);
       setPageCount(count);
     } catch (err) {
-      alert(`Failed to load PDF: ${err}`);
+      alert(`${w.loadError}: ${err}`);
     }
   };
 
   const handleApplyWatermark = async () => {
     if (!rawPdfBytes || !selectedFile) return;
     if (!watermarkText.trim()) {
-      alert('Please enter watermark text.');
+      alert(w.emptyTextAlert);
       return;
     }
 
@@ -56,7 +59,7 @@ export function WatermarkView() {
       setResultFilename(filename);
       setShowResultModal(true);
     } catch (err) {
-      alert(`Failed to apply watermark: ${err}`);
+      alert(`${w.applyError}: ${err}`);
     } finally {
       setIsProcessing(false);
     }
@@ -74,11 +77,11 @@ export function WatermarkView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <Shield className="w-3.5 h-3.5" />
-          <span>MODULE / PDF WATERMARK</span>
+          <span>{w.moduleLabel}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Apply PDF Watermark</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-white">{w.title}</h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Stamp diagonal text overlays across all pages with custom angle and opacity.
+          {w.subtitle}
         </p>
       </div>
 
@@ -87,8 +90,8 @@ export function WatermarkView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Select or drop a PDF file"
-          subtitle="Choose one document to stamp with watermark"
+          title={w.dropTitle}
+          subtitle={w.dropSubtitle}
         />
       ) : (
         <div className="space-y-4">
@@ -97,7 +100,7 @@ export function WatermarkView() {
             <div>
               <p className="text-xs font-medium text-white truncate max-w-sm">{selectedFile.name}</p>
               <p className="text-[11px] font-mono text-zinc-400">
-                {pageCount} pages • {formatBytes(selectedFile.size)}
+                {pageCount} {w.pages} • {formatBytes(selectedFile.size)}
               </p>
             </div>
 
@@ -105,7 +108,7 @@ export function WatermarkView() {
               onClick={handleReset}
               className="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-md btn-secondary cursor-pointer"
             >
-              Change File
+              {w.changeFile}
             </button>
           </div>
 
@@ -113,18 +116,18 @@ export function WatermarkView() {
           <div className="p-4 rounded-xl bg-surface-200 border border-border space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-              <h4 className="text-xs font-semibold text-white">Watermark Configuration</h4>
+              <h4 className="text-xs font-semibold text-white">{w.configTitle}</h4>
             </div>
 
             {/* Text Input */}
             <div className="space-y-1">
-              <label className="text-xs text-zinc-400 block">Stamp Text</label>
+              <label className="text-xs text-zinc-400 block">{w.stampTextLabel}</label>
               <div className="relative">
                 <input
                   type="text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
-                  placeholder="e.g. CONFIDENTIAL / INTERNAL ONLY"
+                  placeholder={w.stampTextPlaceholder}
                   className="w-full pl-8 pr-3 py-2 rounded-lg bg-surface-100 border border-border text-white text-xs font-medium focus:outline-none focus:border-zinc-400"
                 />
                 <Type className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
@@ -135,7 +138,7 @@ export function WatermarkView() {
               {/* Opacity */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Opacity</span>
+                  <span>{w.opacityLabel}</span>
                   <span className="font-mono text-zinc-200">{Math.round(opacity * 100)}%</span>
                 </div>
                 <input
@@ -152,7 +155,7 @@ export function WatermarkView() {
               {/* Font Size */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Font Size</span>
+                  <span>{w.fontSizeLabel}</span>
                   <span className="font-mono text-zinc-200">{fontSize} pt</span>
                 </div>
                 <input
@@ -169,7 +172,7 @@ export function WatermarkView() {
               {/* Angle */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Angle</span>
+                  <span>{w.angleLabel}</span>
                   <span className="font-mono text-zinc-200">{angle}°</span>
                 </div>
                 <input
@@ -206,10 +209,10 @@ export function WatermarkView() {
               {isProcessing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Stamping in RAM...</span>
+                  <span>{w.stampingRam}</span>
                 </>
               ) : (
-                <span>Apply Watermark</span>
+                <span>{w.applyButton}</span>
               )}
             </button>
           </div>
@@ -223,14 +226,14 @@ export function WatermarkView() {
           onClose={() => setShowResultModal(false)}
           onDownload={() => downloadUint8Array(resultBytes, resultFilename)}
           onReset={handleReset}
-          title="Watermark successfully applied"
+          title={w.resultTitle}
           filename={resultFilename}
           fileSize={resultBytes.byteLength}
           stats={[
-            { label: 'Watermark text', value: watermarkText },
-            { label: 'Pages stamped', value: `${pageCount} pages` },
+            { label: w.watermarkTextStat, value: watermarkText },
+            { label: w.pagesStampedStat, value: `${pageCount} ${w.pages}` },
           ]}
-          downloadLabel="Download Watermarked PDF"
+          downloadLabel={w.downloadLabel}
         />
       )}
     </div>

@@ -10,6 +10,7 @@ import {
 import { formatBytes } from '@/lib/utils';
 import { scanDroppedEntries, processDirectoryFileList, naturalSortFiles } from '@/lib/folder-scanner';
 import { GoogleDriveModal } from './GoogleDriveModal';
+import { useI18n } from '@/lib/i18n';
 
 export interface FileItem {
   id: string;
@@ -39,8 +40,8 @@ export function Dropzone({
   accept = 'application/pdf',
   multiple = true,
   maxFiles = 500,
-  title = 'Select or drop files',
-  subtitle = 'Processed locally in browser memory',
+  title,
+  subtitle,
   selectedFiles = [],
   onRemoveFile,
   onClearAll,
@@ -48,6 +49,9 @@ export function Dropzone({
   enableFolderUpload = true,
   enableGoogleDrive = true,
 }: DropzoneProps) {
+  const { dict, t } = useI18n();
+  const resolvedTitle = title ?? dict.dropzone.defaultTitle;
+  const resolvedSubtitle = subtitle ?? dict.dropzone.defaultSubtitle;
   const [isDragOver, setIsDragOver] = useState(false);
   const [showDriveModal, setShowDriveModal] = useState(false);
 
@@ -97,7 +101,7 @@ export function Dropzone({
       if (scanned.length > 0) {
         onFilesSelected(scanned.slice(0, maxFiles));
       } else {
-        alert('No matching files found inside the selected folder.');
+        alert(dict.dropzone.noMatchingFiles);
       }
     }
   };
@@ -146,8 +150,8 @@ export function Dropzone({
           <Icon className="w-5 h-5" />
         </div>
 
-        <h4 className="text-sm font-semibold text-white mb-0.5">{title}</h4>
-        <p className="text-xs text-zinc-400 max-w-sm mb-3.5">{subtitle}</p>
+        <h4 className="text-sm font-semibold text-white mb-0.5">{resolvedTitle}</h4>
+        <p className="text-xs text-zinc-400 max-w-sm mb-3.5">{resolvedSubtitle}</p>
 
         {/* Secondary Import Buttons inside Dropzone */}
         <div className="flex flex-wrap items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
@@ -156,7 +160,7 @@ export function Dropzone({
             onClick={() => fileInputRef.current?.click()}
             className="px-2.5 py-1 rounded-md bg-surface-100 border border-border hover:border-border-strong text-zinc-300 hover:text-white text-xs font-medium transition cursor-pointer"
           >
-            Select Files
+            {t('Pilih File', 'Select Files')}
           </button>
 
           {enableFolderUpload && multiple && (
@@ -164,10 +168,10 @@ export function Dropzone({
               type="button"
               onClick={() => folderInputRef.current?.click()}
               className="px-2.5 py-1 rounded-md bg-surface-100 border border-border hover:border-border-strong text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-              title="Upload an entire local folder"
+              title={t('Unggah seluruh folder lokal', 'Upload an entire local folder')}
             >
               <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
-              <span>Upload Folder</span>
+              <span>{t('Unggah Folder', 'Upload Folder')}</span>
             </button>
           )}
 
@@ -176,7 +180,7 @@ export function Dropzone({
               type="button"
               onClick={() => setShowDriveModal(true)}
               className="px-2.5 py-1 rounded-md bg-surface-100 border border-border hover:border-border-strong text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-              title="Import files or folder from Google Drive"
+              title={t('Impor file atau folder dari Google Drive', 'Import files or folder from Google Drive')}
             >
               <HardDrive className="w-3.5 h-3.5 text-blue-400" />
               <span>Google Drive</span>
@@ -186,7 +190,7 @@ export function Dropzone({
 
         <div className="mt-3">
           <span className="text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-surface-100 border border-border">
-            {accept.replace(/application\/|image\//g, '').toUpperCase()} • DRAG FOLDER SUPPORTED
+            {accept.replace(/application\/|image\//g, '').toUpperCase()} • {t('MENDUKUNG SERET FOLDER', 'DRAG FOLDER SUPPORTED')}
           </span>
         </div>
       </div>
@@ -197,7 +201,7 @@ export function Dropzone({
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-zinc-300 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-zinc-400" />
-              <span>{selectedFiles.length} file(s) selected</span>
+              <span>{selectedFiles.length} {t('file dipilih', 'file(s) selected')}</span>
             </span>
 
             {onClearAll && (
@@ -206,7 +210,7 @@ export function Dropzone({
                 className="text-xs text-zinc-400 hover:text-rose-400 flex items-center gap-1 transition cursor-pointer"
               >
                 <Trash2 className="w-3 h-3" />
-                <span>Clear</span>
+                <span>{t('Hapus semua', 'Clear')}</span>
               </button>
             )}
           </div>

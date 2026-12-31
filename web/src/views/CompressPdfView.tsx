@@ -5,8 +5,11 @@ import { fileToUint8Array, downloadUint8Array, formatBytes } from '@/lib/utils';
 import { getPdfPageCount } from '@/lib/pdf-engine';
 import { compressPdf } from '@/lib/pdf-renderer';
 import { Minimize, Sliders, Loader2, Zap, ShieldCheck } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export function CompressPdfView() {
+  const { dict } = useI18n();
+  const c = dict.compressPdf;
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [rawPdfBytes, setRawPdfBytes] = useState<Uint8Array | null>(null);
   const [pageCount, setPageCount] = useState<number>(0);
@@ -30,20 +33,22 @@ export function CompressPdfView() {
       const count = await getPdfPageCount(bytes);
       setPageCount(count);
     } catch (err) {
-      alert(`Failed to load PDF: ${err}`);
+      alert(`${c.loadError}: ${err}`);
     }
   };
 
   const handleCompress = async () => {
     if (!rawPdfBytes || !selectedFile) return;
     setIsCompressing(true);
-    setProgressText('Compressing pages in RAM...');
+    setProgressText(c.compressingRam);
 
     try {
       const result = await compressPdf(rawPdfBytes, {
         level,
         onProgress: (current, total) => {
-          setProgressText(`Optimizing page ${current} of ${total}...`);
+          setProgressText(
+            c.compressingPage.replace('{current}', String(current)).replace('{total}', String(total))
+          );
         },
       });
 
@@ -52,7 +57,7 @@ export function CompressPdfView() {
       setResultFilename(filename);
       setShowResultModal(true);
     } catch (err) {
-      alert(`Failed to compress PDF: ${err}`);
+      alert(`${c.compressError}: ${err}`);
     } finally {
       setIsCompressing(false);
       setProgressText('');
@@ -81,11 +86,11 @@ export function CompressPdfView() {
       <div>
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono mb-1">
           <Minimize className="w-3.5 h-3.5" />
-          <span>MODULE / PDF COMPRESSOR</span>
+          <span>{c.moduleLabel}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Compress PDF Document</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold text-white">{c.title}</h1>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Downsample high-density scans and compress raster streams directly in RAM to satisfy portal upload limits.
+          {c.subtitle}
         </p>
       </div>
 
@@ -94,8 +99,8 @@ export function CompressPdfView() {
           onFilesSelected={handleFilesSelected}
           multiple={false}
           accept="application/pdf"
-          title="Select or drop a PDF file to compress"
-          subtitle="All compression and raster optimization run in browser memory"
+          title={c.dropTitle}
+          subtitle={c.dropSubtitle}
         />
       ) : (
         <div className="space-y-4">
@@ -104,7 +109,7 @@ export function CompressPdfView() {
             <div>
               <p className="text-xs font-medium text-white truncate max-w-sm">{selectedFile.name}</p>
               <p className="text-[11px] font-mono text-zinc-400">
-                {pageCount} pages • Original weight: <strong className="text-zinc-200">{formatBytes(selectedFile.size)}</strong>
+                {pageCount} {c.pages} • {c.originalWeight} <strong className="text-zinc-200">{formatBytes(selectedFile.size)}</strong>
               </p>
             </div>
 
@@ -112,7 +117,7 @@ export function CompressPdfView() {
               onClick={handleReset}
               className="text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-md btn-secondary cursor-pointer"
             >
-              Change File
+              {c.changeFile}
             </button>
           </div>
 
@@ -120,28 +125,28 @@ export function CompressPdfView() {
           <div className="p-4 rounded-xl bg-surface-200 border border-border space-y-4">
             <div className="flex items-center gap-2">
               <Sliders className="w-3.5 h-3.5 text-zinc-400" />
-              <h3 className="text-xs font-semibold text-white">Compression Preset Level</h3>
+              <h3 className="text-xs font-semibold text-white">{c.presetTitle}</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
                 {
                   id: 'extreme',
-                  title: 'Extreme Compression',
-                  desc: 'Smallest size (~70-80% reduction), best for strict < 1MB limits',
-                  tag: 'Maximum',
+                  title: c.extremeTitle,
+                  desc: c.extremeDesc,
+                  tag: c.extremeTag,
                 },
                 {
                   id: 'recommended',
-                  title: 'Recommended',
-                  desc: 'Balanced clarity (~50-65% reduction) with sharp text readability',
-                  tag: 'Optimal',
+                  title: c.recommendedTitle,
+                  desc: c.recommendedDesc,
+                  tag: c.recommendedTag,
                 },
                 {
                   id: 'mild',
-                  title: 'Mild Compression',
-                  desc: 'HD clarity preservation (~25-40% reduction)',
-                  tag: 'High Quality',
+                  title: c.mildTitle,
+                  desc: c.mildDesc,
+                  tag: c.mildTag,
                 },
               ].map((p) => (
                 <button
@@ -185,10 +190,14 @@ export function CompressPdfView() {
               {isCompressing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{progressText || 'Compressing...'}</span>
+                  <span>{progressText || dict.common.processing}</span>
                 </>
               ) : (
-                <span>Compress {pageCount} Pages ({level.toUpperCase()})</span>
+                <span>
+                  {c.compressButton
+                    .replace('{count}', String(pageCount))
+                    .replace('{level}', level.toUpperCase())}
+                </span>
               )}
             </button>
           </div>
@@ -202,16 +211,16 @@ export function CompressPdfView() {
           onClose={() => setShowResultModal(false)}
           onDownload={() => downloadUint8Array(compressedBytes, resultFilename)}
           onReset={handleReset}
-          title="PDF successfully compressed"
+          title={c.resultTitle}
           filename={resultFilename}
           fileSize={compressedBytes.byteLength}
           stats={[
-            { label: 'Original size', value: formatBytes(selectedFile.size) },
-            { label: 'Compressed size', value: formatBytes(compressedBytes.byteLength) },
-            { label: 'Reduction', value: `-${reductionPercent}%` },
-            { label: 'Preset', value: level.toUpperCase() },
+            { label: c.originalSize, value: formatBytes(selectedFile.size) },
+            { label: c.compressedSize, value: formatBytes(compressedBytes.byteLength) },
+            { label: c.reduction, value: `-${reductionPercent}%` },
+            { label: c.preset, value: level.toUpperCase() },
           ]}
-          downloadLabel="Download Compressed PDF"
+          downloadLabel={c.downloadLabel}
         />
       )}
     </div>

@@ -333,12 +333,12 @@ export function PdfRedactView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-bold tracking-tight text-white">PDF Redact &amp; Sensor Data Sensitif</h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">PDF Redact &amp; Sensor Data Sensitif</h1>
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-medium uppercase tracking-wider bg-rose-500/10 text-rose-400 border border-rose-500/20">
               Privacy Blackout
             </span>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm sm:text-base text-zinc-400">
             Sensor NIK, nomor rekening, alamat, dan data rahasia sebelum berkas dibagikan. Mode anti-leak membakar sensor permanen ke piksel.
           </p>
         </div>

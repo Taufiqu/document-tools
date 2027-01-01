@@ -118,10 +118,10 @@ export function PdfToWordView() {
           <FileText className="w-3.5 h-3.5 text-blue-400" />
           <span>{t('MODUL / PDF KE WORD', 'MODULE / PDF TO WORD')}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
           {t('Konversi PDF ke Word (.docx)', 'Convert PDF to Word (.docx)')}
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-zinc-400">
+        <p className="mt-1 text-sm sm:text-base text-zinc-400">
           {t(
             'Ubah dokumen PDF menjadi format Microsoft Word (.docx) yang dapat diedit, mempertahankan paragraf, perataan, tabel, dan tata letak secara 100% lokal di browser.',
             'Convert PDF documents into editable Microsoft Word (.docx) files while preserving paragraphs, alignment, tables, and layout 100% locally in your browser.'

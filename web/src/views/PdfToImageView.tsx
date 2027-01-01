@@ -101,8 +101,8 @@ export function PdfToImageView() {
           <ImageIcon className="w-3.5 h-3.5" />
           <span>MODULE / PDF TO IMAGES</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">PDF to Images</h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">PDF to Images</h1>
+        <p className="text-sm sm:text-base text-zinc-400">
           Render PDF pages into crisp raster images with 1-click single image download or full ZIP package.
         </p>
       </div>

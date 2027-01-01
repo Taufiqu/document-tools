@@ -14,7 +14,7 @@ export function PrivacyBadge() {
         title={dict.privacy.badgeTitle}
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span className="text-[11px]">{dict.privacy.badgeLabel}</span>
+        <span className="text-xs">{dict.privacy.badgeLabel}</span>
       </button>
 
       {isOpen && (

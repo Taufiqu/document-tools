@@ -402,8 +402,8 @@ export function CamScannerView() {
           <Camera className="w-3.5 h-3.5" />
           <span>MODULE / DOCUMENT CAMERA SCANNER</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Camera Document Scanner</h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Camera Document Scanner</h1>
+        <p className="text-sm sm:text-base text-zinc-400">
           Capture documents directly, auto-detect corners, warp perspective, and apply realistic flatbed scan filters in RAM.
         </p>
       </div>

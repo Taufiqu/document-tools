@@ -150,12 +150,12 @@ export function ExtractImagesView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-bold tracking-tight text-white">{t('Ekstraktor Gambar Dokumen', 'Document Image Extractor')}</h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{t('Ekstraktor Gambar Dokumen', 'Document Image Extractor')}</h1>
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-medium uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20">
               PDF &amp; Office
             </span>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm sm:text-base text-zinc-400">
             {t(
               'Ekstrak semua foto, bagan, dan aset gambar dari dokumen PDF, Word (.docx), PowerPoint (.pptx), dan Excel (.xlsx) dengan resolusi asli.',
               'Extract all photos, charts, and embedded images from PDF, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx) at original resolution.'

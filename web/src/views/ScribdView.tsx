@@ -108,8 +108,8 @@ export function ScribdView() {
           <BookOpen className="w-3.5 h-3.5" />
           <span>MODULE / SCRIBD DOWNLOADER</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Scribd to PDF</h1>
-        <p className="mt-1 text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Scribd to PDF</h1>
+        <p className="mt-1 text-sm sm:text-base text-zinc-400">
           Download any public Scribd document as a searchable PDF. Short documents use a
           single-pass vector render; long documents are processed in batches and merged
           locally in your browser.

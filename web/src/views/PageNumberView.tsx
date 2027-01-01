@@ -83,8 +83,8 @@ export function PageNumberView() {
           <Hash className="w-3.5 h-3.5" />
           <span>{p.moduleLabel}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">{p.title}</h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">{p.title}</h1>
+        <p className="text-sm sm:text-base text-zinc-400">
           {p.subtitle}
         </p>
       </div>

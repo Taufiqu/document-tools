@@ -389,10 +389,10 @@ export function PdfSignerView() {
           <PenTool className="w-3.5 h-3.5" />
           <span>MODULE / PDF SIGNER &amp; E-MATERAI</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
           PDF Signer &amp; E-Materai Studio
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <p className="text-sm sm:text-base text-zinc-400">
           Bubuhi tanda tangan digital, pasang E-Materai, dan stempel instansi dengan penempatan visual presisi 100% lokal di browser memory.
         </p>
       </div>

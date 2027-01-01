@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
+import { AssistantWidget } from './components/AssistantWidget';
 import { Loader2 } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import { useI18n } from './lib/i18n';
@@ -266,10 +267,13 @@ export function App() {
           </div>
         </footer>
 
-        {/* Vercel Web Analytics */}
-        <Analytics />
-      </div>
-    );
+      {/* Floating Right Overlay Assistant */}
+      <AssistantWidget currentTool={currentTool} onSelectTool={handleSelectTool} />
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
+    </div>
+  );
   }
 
   export default App;

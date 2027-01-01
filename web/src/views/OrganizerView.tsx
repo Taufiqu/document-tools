@@ -499,10 +499,10 @@ export function OrganizerView() {
           <FileText className="w-3.5 h-3.5" />
           <span>{t('MODUL / ATUR & PECAH PDF', 'MODULE / PDF ORGANIZER & FRAGMENTATION')}</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
           {t('Atur & Pecah Halaman PDF Visual', 'Visual PDF Organizer & Fragmentation')}
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <p className="text-sm sm:text-base text-zinc-400">
           {t(
             'Susun ulang (drag & drop), putar, duplikat, sisipkan halaman, ekstrak pilihan, atau pecah menjadi banyak PDF langsung tanpa ZIP — 100% di memori browser.',
             'Reorder (drag & drop), rotate, duplicate, insert pages, extract selections, or fragment into multiple direct PDFs — 100% in browser memory.'

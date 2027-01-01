@@ -321,7 +321,7 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
       {/* Tools grouped by workflow */}
       <section className="space-y-8">
         <div className="flex items-center justify-between border-b border-border pb-2">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-400 font-mono">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-zinc-400 font-mono">
             {t(`Modul Tersedia (${toolCount})`, `Available Modules (${toolCount})`)}
           </h2>
         </div>
@@ -329,8 +329,8 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
         {toolGroups.map((group) => (
           <div key={group.id} className="space-y-3.5">
             <div>
-              <h3 className="text-sm font-semibold text-white">{group.title}</h3>
-              <p className="mt-0.5 text-xs text-zinc-500">{group.description}</p>
+              <h3 className="text-base font-semibold text-white">{group.title}</h3>
+              <p className="mt-0.5 text-sm text-zinc-500">{group.description}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {group.tools.map((tool) => {
@@ -347,23 +347,23 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
                           <Icon className="w-4 h-4" />
                         </div>
 
-                        <span className="text-[10px] font-mono text-zinc-400 px-1.5 py-0.5 rounded bg-surface-50 border border-border/80">
+                        <span className="text-xs font-mono text-zinc-400 px-2 py-0.5 rounded bg-surface-50 border border-border/80">
                           {tool.tag}
                         </span>
                       </div>
 
-                      <h4 className="text-sm font-semibold text-white group-hover:text-zinc-200 transition mb-1">
+                      <h4 className="text-base font-semibold text-white group-hover:text-zinc-200 transition mb-1.5">
                         {tool.title}
                       </h4>
 
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                      <p className="text-sm text-zinc-400 leading-relaxed">
                         {tool.description}
                       </p>
                     </div>
 
-                    <div className="pt-3 mt-4 border-t border-border/60 flex items-center justify-between text-xs font-medium text-zinc-400 group-hover:text-white transition">
+                    <div className="pt-3 mt-4 border-t border-border/60 flex items-center justify-between text-sm font-medium text-zinc-400 group-hover:text-white transition">
                       <span>{t('Buka modul', 'Open module')}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </button>
                 );

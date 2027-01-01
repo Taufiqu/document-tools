@@ -70,3 +70,5 @@ web/src-tauri/.tauri/
 .DS_Store
 .vscode/
 .idea/
+.vercel
+.env*

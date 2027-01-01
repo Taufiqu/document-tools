@@ -144,8 +144,8 @@ export function PngToJpgView() {
           <ImageIcon className="w-3.5 h-3.5" />
           <span>MODULE / PNG TO JPG</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">PNG to JPG Converter</h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">PNG to JPG Converter</h1>
+        <p className="text-sm sm:text-base text-zinc-400">
           Transform PNG images to JPEG format with custom background fill for transparent channels.
         </p>
       </div>

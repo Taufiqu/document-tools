@@ -77,8 +77,8 @@ export function PasFotoView() {
           <Camera className="w-3.5 h-3.5" />
           <span>MODULE / PAS FOTO STUDIO</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-white">Pas Foto & ID Photo Studio</h1>
-        <p className="text-xs sm:text-sm text-zinc-400">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Pas Foto & ID Photo Studio</h1>
+        <p className="text-sm sm:text-base text-zinc-400">
           Format photo proportions for official administrative standards (2×3, 3×4, 4×6, Paspor) with background replacement and size limits.
         </p>
       </div>

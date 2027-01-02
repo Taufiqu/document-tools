@@ -18,6 +18,12 @@ export interface GoogleDriveConfig {
 const STORAGE_KEY_CLIENT_ID = 'docucraft_gdrive_client_id';
 const STORAGE_KEY_API_KEY = 'docucraft_gdrive_api_key';
 
+export function hasEnvGoogleConfig(): boolean {
+  const envClientId = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '';
+  const envApiKey = (import.meta as any).env?.VITE_GOOGLE_API_KEY || '';
+  return Boolean(envClientId && envApiKey);
+}
+
 export function getSavedGoogleConfig(): GoogleDriveConfig {
   const envClientId = (import.meta as any).env?.VITE_GOOGLE_CLIENT_ID || '';
   const envApiKey = (import.meta as any).env?.VITE_GOOGLE_API_KEY || '';
@@ -26,8 +32,8 @@ export function getSavedGoogleConfig(): GoogleDriveConfig {
   const storedApiKey = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY_API_KEY) || '' : '';
 
   return {
-    clientId: storedClientId || envClientId,
-    apiKey: storedApiKey || envApiKey,
+    clientId: envClientId || storedClientId,
+    apiKey: envApiKey || storedApiKey,
   };
 }
 
@@ -91,6 +97,15 @@ export function requestGoogleAccessToken(clientId: string): Promise<string> {
           return;
         }
         resolve(response.access_token);
+      },
+      error_callback: (err: any) => {
+        if (err?.type === 'popup_closed') {
+          reject(new Error('Popup login Google ditutup sebelum otorisasi selesai.'));
+        } else if (err?.type === 'popup_failed_to_open') {
+          reject(new Error('Popup login Google diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.'));
+        } else {
+          reject(new Error(err?.message || 'Otorisasi Google Drive gagal.'));
+        }
       },
     });
 
@@ -160,6 +175,114 @@ export async function openGooglePicker(
   });
 }
 
+export interface GoogleDriveBrowserItem {
+  id: string;
+  name: string;
+  mimeType: string;
+  sizeBytes?: number;
+  modifiedTime?: string;
+}
+
+/**
+ * Loads only the Google Identity Services (GIS) script for single-step OAuth.
+ */
+export function loadGoogleIdentityScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) {
+      resolve();
+      return;
+    }
+    const existing = document.getElementById('gis-script') as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener('error', () => reject(new Error('Failed to load Google Identity script')), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'gis-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load Google Identity script'));
+    document.head.appendChild(script);
+  });
+}
+
+/**
+ * Lists folders and matching files inside a Google Drive folder (or by search query) using Drive API v3.
+ */
+export async function browseDriveFolder(
+  accessToken: string,
+  options: {
+    folderId?: string;
+    mimeFilter?: string;
+    searchQuery?: string;
+    pageToken?: string;
+  } = {},
+): Promise<{ items: GoogleDriveBrowserItem[]; nextPageToken?: string }> {
+  const folderId = options.folderId || 'root';
+  const queryParts = ['trashed = false'];
+
+  const search = options.searchQuery?.trim();
+  if (search) {
+    const escaped = search.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    queryParts.push(`name contains '${escaped}'`);
+  } else {
+    queryParts.push(`'${folderId}' in parents`);
+  }
+
+  if (options.mimeFilter) {
+    if (options.mimeFilter.includes('pdf')) {
+      queryParts.push(`(mimeType = 'application/pdf' or mimeType = 'application/vnd.google-apps.folder')`);
+    } else if (options.mimeFilter.includes('image')) {
+      queryParts.push(`(mimeType contains 'image/' or mimeType = 'application/vnd.google-apps.folder')`);
+    }
+  }
+
+  const params = new URLSearchParams({
+    q: queryParts.join(' and '),
+    fields: 'nextPageToken,files(id,name,mimeType,size,modifiedTime)',
+    orderBy: 'folder,name',
+    pageSize: '100',
+    supportsAllDrives: 'true',
+    includeItemsFromAllDrives: 'true',
+  });
+
+  if (options.pageToken) {
+    params.set('pageToken', options.pageToken);
+  }
+
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files?${params.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    const err = new Error(errJson?.error?.message || `Google Drive API error (${res.status})`) as Error & {
+      status?: number;
+    };
+    err.status = res.status;
+    throw err;
+  }
+
+  const data = await res.json();
+  const items: GoogleDriveBrowserItem[] = (data.files || []).map((f: any) => ({
+    id: f.id,
+    name: f.name,
+    mimeType: f.mimeType,
+    sizeBytes: f.size ? parseInt(f.size, 10) : undefined,
+    modifiedTime: f.modifiedTime,
+  }));
+
+  return {
+    items,
+    nextPageToken: data.nextPageToken,
+  };
+}
+
 /**
  * Parses Google Drive Link or File/Folder ID.
  */
@@ -212,15 +335,21 @@ export async function listFilesInDriveFolder(
     let query = `'${folderId}' in parents and trashed = false`;
     if (mimeFilter && mimeFilter.includes('pdf')) {
       query += ` and (mimeType = 'application/pdf' or mimeType = 'application/vnd.google-apps.folder')`;
+    } else if (mimeFilter && mimeFilter.includes('image')) {
+      query += ` and (mimeType contains 'image/' or mimeType = 'application/vnd.google-apps.folder')`;
     }
 
-    let url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(
-      query
-    )}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&key=${apiKey}`;
+    const params = new URLSearchParams({
+      q: query,
+      fields: 'nextPageToken,files(id,name,mimeType,size)',
+      pageSize: '1000',
+      supportsAllDrives: 'true',
+      includeItemsFromAllDrives: 'true',
+    });
+    if (apiKey) params.set('key', apiKey);
+    if (pageToken) params.set('pageToken', pageToken);
 
-    if (pageToken) {
-      url += `&pageToken=${encodeURIComponent(pageToken)}`;
-    }
+    const url = `https://www.googleapis.com/drive/v3/files?${params.toString()}`;
 
     const headers: HeadersInit = {};
     if (accessToken) {
@@ -267,7 +396,13 @@ export async function downloadDriveFile(
   apiKey: string,
   accessToken?: string
 ): Promise<File> {
-  const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${apiKey}`;
+  const params = new URLSearchParams({
+    alt: 'media',
+    supportsAllDrives: 'true',
+  });
+  if (apiKey) params.set('key', apiKey);
+
+  const url = `https://www.googleapis.com/drive/v3/files/${fileId}?${params.toString()}`;
   const headers: HeadersInit = {};
   if (accessToken) {
     headers['Authorization'] = `Bearer ${accessToken}`;

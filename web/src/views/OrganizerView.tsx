@@ -499,7 +499,7 @@ export function OrganizerView() {
           <FileText className="w-3.5 h-3.5" />
           <span>{t('MODUL / ATUR & PECAH PDF', 'MODULE / PDF ORGANIZER & FRAGMENTATION')}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">
           {t('Atur & Pecah Halaman PDF Visual', 'Visual PDF Organizer & Fragmentation')}
         </h1>
         <p className="text-sm sm:text-base text-zinc-400">

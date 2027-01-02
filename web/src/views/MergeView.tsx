@@ -115,7 +115,7 @@ export function MergeView() {
           <Layers className="w-3.5 h-3.5" />
           <span>MODULE / PDF MERGER</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Merge PDF Documents</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">Merge PDF Documents</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           Combine multiple PDF files or entire folders from your local disk or Google Drive in RAM.
         </p>

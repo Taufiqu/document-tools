@@ -82,7 +82,7 @@ export function GrayscalePdfView() {
           <Printer className="w-3.5 h-3.5" />
           <span>{g.moduleLabel}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">{g.title}</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">{g.title}</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           {g.subtitle}
         </p>

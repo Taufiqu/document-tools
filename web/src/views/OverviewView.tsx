@@ -287,6 +287,60 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
 
   const toolCount = toolGroups.reduce((total, group) => total + group.tools.length, 0);
 
+  type AccentTheme = {
+    title: string;
+    iconBox: string;
+    hoverBorder: string;
+  };
+
+  const ACCENTS: Record<'pdf' | 'docs' | 'excel' | 'image' | 'web', AccentTheme> = {
+    pdf: {
+      title: 'text-rose-400 group-hover:text-rose-300',
+      iconBox: 'bg-rose-500/10 border-rose-500/25 text-rose-400',
+      hoverBorder: 'hover:border-rose-500/40',
+    },
+    docs: {
+      title: 'text-sky-400 group-hover:text-sky-300',
+      iconBox: 'bg-sky-500/10 border-sky-500/25 text-sky-400',
+      hoverBorder: 'hover:border-sky-500/40',
+    },
+    excel: {
+      title: 'text-emerald-400 group-hover:text-emerald-300',
+      iconBox: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400',
+      hoverBorder: 'hover:border-emerald-500/40',
+    },
+    image: {
+      title: 'text-violet-400 group-hover:text-violet-300',
+      iconBox: 'bg-violet-500/10 border-violet-500/25 text-violet-400',
+      hoverBorder: 'hover:border-violet-500/40',
+    },
+    web: {
+      title: 'text-amber-400 group-hover:text-amber-300',
+      iconBox: 'bg-amber-500/10 border-amber-500/25 text-amber-400',
+      hoverBorder: 'hover:border-amber-500/40',
+    },
+  };
+
+  const TOOL_ACCENT_KEY: Record<string, keyof typeof ACCENTS> = {
+    'pdf-to-word': 'docs',
+    translate: 'docs',
+    'compress-office': 'excel',
+    scanner: 'image',
+    'image-to-text': 'image',
+    'pas-foto': 'image',
+    'png-to-jpg': 'image',
+    'compress-image': 'image',
+    favicon: 'web',
+    'qr-code': 'web',
+  };
+
+  const GROUP_TITLE_COLOR: Record<string, string> = {
+    pdf: 'text-rose-400',
+    image: 'text-violet-400',
+    convert: 'text-sky-400',
+    web: 'text-amber-400',
+  };
+
   return (
     <div className="space-y-10 pb-12">
       {/* Editorial Headline */}
@@ -329,21 +383,24 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
         {toolGroups.map((group) => (
           <div key={group.id} className="space-y-3.5">
             <div>
-              <h3 className="text-base font-semibold text-white">{group.title}</h3>
+              <h3 className={`text-base font-semibold ${GROUP_TITLE_COLOR[group.id] || 'text-white'}`}>
+                {group.title}
+              </h3>
               <p className="mt-0.5 text-sm text-zinc-500">{group.description}</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {group.tools.map((tool) => {
                 const Icon = tool.icon;
+                const accent = ACCENTS[TOOL_ACCENT_KEY[tool.id] || 'pdf'];
                 return (
                   <button
                     key={tool.id}
                     onClick={() => onSelectTool(tool.id)}
-                    className="studio-card studio-card-hover p-4 sm:p-5 flex flex-col justify-between text-left cursor-pointer group"
+                    className={`studio-card studio-card-hover p-4 sm:p-5 flex flex-col justify-between text-left cursor-pointer group ${accent.hoverBorder}`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <div className="w-8 h-8 rounded-md bg-surface-50 border border-border flex items-center justify-center text-zinc-200">
+                        <div className={`w-8 h-8 rounded-md border flex items-center justify-center ${accent.iconBox}`}>
                           <Icon className="w-4 h-4" />
                         </div>
 
@@ -352,7 +409,7 @@ export function OverviewView({ onSelectTool }: OverviewViewProps) {
                         </span>
                       </div>
 
-                      <h4 className="text-base font-semibold text-white group-hover:text-zinc-200 transition mb-1.5">
+                      <h4 className={`text-base font-semibold transition mb-1.5 ${accent.title}`}>
                         {tool.title}
                       </h4>
 

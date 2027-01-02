@@ -57,7 +57,7 @@ export function FaviconView() {
           <Sparkles className="w-3.5 h-3.5" />
           <span>MODULE / FAVICON GENERATOR</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Favicon & Web Icon Pack</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-amber-400">Favicon & Web Icon Pack</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           Generate multi-resolution .ico binaries and complete PWA icon bundles with header snippet tags.
         </p>

@@ -58,7 +58,7 @@ export function CompressImageView() {
           <Minimize2 className="w-3.5 h-3.5" />
           <span>MODULE / IMAGE COMPRESSOR</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Compress Image File</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-violet-400">Compress Image File</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           Optimize image weights in browser memory with granular quality and dimension controls.
         </p>

@@ -142,7 +142,7 @@ export function SplitView() {
           <Scissors className="w-3.5 h-3.5" />
           <span>MODULE / PDF SPLITTER</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Split PDF Document</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">Split PDF Document</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           Separate documents into individual single-page files or extract designated intervals directly in browser memory.
         </p>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { AssistantWidget } from './components/AssistantWidget';
+import { QuickDock } from './components/QuickDock';
 import { Loader2 } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import { useI18n } from './lib/i18n';
@@ -266,6 +267,9 @@ export function App() {
             </div>
           </div>
         </footer>
+
+      {/* Left Hovering Quick Dock (sessionStorage) */}
+      <QuickDock currentTool={currentTool} onSelectTool={handleSelectTool} />
 
       {/* Floating Right Overlay Assistant */}
       <AssistantWidget currentTool={currentTool} onSelectTool={handleSelectTool} />

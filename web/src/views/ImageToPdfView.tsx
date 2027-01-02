@@ -145,7 +145,7 @@ export function ImageToPdfView() {
           <Download className="w-3.5 h-3.5" />
           <span>MODULE / IMAGES TO PDF SCANNER</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">Images to PDF with Scan Filters</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">Images to PDF with Scan Filters</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           Compile photo shots into clean PDF documents with CamScanner-style realistic scan filters (Magic Color, B&W Photocopy, Monochrome).
         </p>

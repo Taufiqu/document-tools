@@ -386,7 +386,7 @@ export function QrCodeView() {
         <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono">
           <span>WEB ASSETS</span><span>/</span><span>QR STUDIO</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">QR Code Studio</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-amber-400">QR Code Studio</h1>
         <p className="max-w-2xl text-sm sm:text-base text-zinc-400 leading-relaxed">
           Generate QR code, decode gambar, scan via kamera, atau paste screenshot langsung dari clipboard. Semua diproses lokal di browser.
         </p>

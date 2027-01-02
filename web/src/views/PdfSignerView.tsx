@@ -389,7 +389,7 @@ export function PdfSignerView() {
           <PenTool className="w-3.5 h-3.5" />
           <span>MODULE / PDF SIGNER &amp; E-MATERAI</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">
           PDF Signer &amp; E-Materai Studio
         </h1>
         <p className="text-sm sm:text-base text-zinc-400">

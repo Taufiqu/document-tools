@@ -88,7 +88,7 @@ export function CompressPdfView() {
           <Minimize className="w-3.5 h-3.5" />
           <span>{c.moduleLabel}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">{c.title}</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-rose-400">{c.title}</h1>
         <p className="text-sm sm:text-base text-zinc-400">
           {c.subtitle}
         </p>

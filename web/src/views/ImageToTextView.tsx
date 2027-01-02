@@ -151,7 +151,7 @@ export function ImageToTextView() {
             <ScanText className="w-3.5 h-3.5" />
             <span>MODULE / IMAGE TO TEXT</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-violet-400">
             {t('Gambar ke Teks (OCR)', 'Image to Text (OCR)')}
           </h1>
           <p className="text-sm sm:text-base text-zinc-400">

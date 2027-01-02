@@ -129,7 +129,7 @@ export function CompressOfficeView() {
           <FileArchive className="w-3.5 h-3.5" />
           <span>{t('MODUL / KOMPRESOR OFFICE', 'MODULE / OFFICE COMPRESSOR')}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-emerald-400">
           {t('Kompres Word, PowerPoint & Excel', 'Compress Word, PowerPoint & Excel')}
         </h1>
         <p className="text-sm sm:text-base text-zinc-400">

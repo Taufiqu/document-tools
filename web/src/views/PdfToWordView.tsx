@@ -118,7 +118,7 @@ export function PdfToWordView() {
           <FileText className="w-3.5 h-3.5 text-blue-400" />
           <span>{t('MODUL / PDF KE WORD', 'MODULE / PDF TO WORD')}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-sky-400">
           {t('Konversi PDF ke Word (.docx)', 'Convert PDF to Word (.docx)')}
         </h1>
         <p className="mt-1 text-sm sm:text-base text-zinc-400">
